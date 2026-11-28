@@ -62,7 +62,7 @@ compose.desktop {
 
 // Fails when the code (or a dependency) uses a JDK module that the installers' runtime image would not contain.
 // Builds the runtime image (jlink, a few seconds) and compares its modules with what jdeps reports for the classpath.
-val checkRuntimeModules by tasks.registering {
+val checkRuntimeModules = tasks.register("checkRuntimeModules") {
     group = "verification"
     description = "Checks that the jlink runtime image of the installers contains every JDK module the app needs."
     dependsOn("createRuntimeImage")

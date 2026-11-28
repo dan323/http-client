@@ -37,7 +37,7 @@ configurations.named("runtimeClasspath") {
 }
 
 // Guards the exclusions above: fails if kotlinx-serialization reaches the runtime classpath or the built zip.
-val verifyNoBundledSerialization by tasks.registering {
+val verifyNoBundledSerialization = tasks.register("verifyNoBundledSerialization") {
     group = "verification"
     description = "Fails if kotlinx-serialization is bundled in the plugin runtime classpath or distribution zip."
     val runtimeFiles = configurations.named("runtimeClasspath")
