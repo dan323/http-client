@@ -14,7 +14,7 @@ The *Guide check* workflow ([guide-check.yml](../.github/workflows/guide-check.y
 
 ## Desktop screenshots
 
-`DesktopScreenshots.kt` renders the real composables headless (`runDesktopComposeUiTest`, outside any test) with everything that could change fixed: `samples/assertions.http` open, 1280×800, light theme, and canned responses (a fixed body and a 12 ms duration) through `DesktopRunner`'s `executor`. The images change only when the UI does.
+`DesktopScreenshots.kt` renders the real composables headless (`runDesktopComposeUiTest`, outside any test) with everything that could change fixed: `samples/assertions.http` open, 1280×800, light theme, and canned responses (a fixed body and a 12 ms duration) through the `SessionFactory` it gives `DesktopRunner`. The images change only when the UI does.
 
 - **Linux only.** Fonts differ between systems, so images made on macOS or Windows never match the committed ones. When the check fails after a UI change, take the new images from the run's `guide-assets` artifact and commit them.
 - **A new scene:** add a function to `DesktopScreenshots`, call it from `main`, reference the PNG from the page as `{{ '/assets/desktop/NAME.png' | relative_url }}` (the link check fails on a missing file), and commit the image from the artifact.

@@ -97,8 +97,9 @@ private fun normalize(text: String, dir: Path, port: Int): String = text
     .replace("\r\n", "\n")
     .replace(dir.toString() + File.separator, "")
     .split(Regex("(?m)^(?=### )")).joinToString("") { sameBodies(it, port) }
-    .replace(Regex("""\b\d+ ms\b"""), "12 ms")
-    .replace(Regex("""\bin \d+(\.\d+)?s\b"""), "in 0.1s")
+    // Timings only where httpc prints them: the status line `HTTP 200 (34 ms)` and the summary `... in 0.4s`, never in a body.
+    .replace(Regex("""(?m)^(HTTP \d+[^\n]* \()\d+ ms\)$"""), "$112 ms)")
+    .replace(Regex("""(?m)^(\d+ requests?, .* in )\d+(\.\d+)?s$"""), "$10.1s")
     .replace(Regex("""(?im)^(date: ).*$"""), "$1Sat, 28 Nov 2026 12:00:00 GMT")
 
 private fun sameBodies(response: String, port: Int): String {

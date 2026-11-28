@@ -9,6 +9,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.runDesktopComposeUiTest
+import com.dan323.httpclient.adapters.SessionFactory
 import com.dan323.httpclient.core.domain.Header
 import com.dan323.httpclient.core.domain.HttpRequest
 import com.dan323.httpclient.core.domain.HttpResponse
@@ -65,7 +66,7 @@ private class DesktopScreenshots(private val outDir: Path, private val samplesDi
 
     private fun shot(name: String, scene: DesktopComposeUiTest.(AppState) -> Unit) =
         runDesktopComposeUiTest(width = WIDTH, height = HEIGHT) {
-            val state = AppState(runner = DesktopRunner(executor = CannedHttpbin))
+            val state = AppState(runner = DesktopRunner(factory = SessionFactory(CannedHttpbin)))
             try {
                 state.open(copyOfSamples(samplesDir).resolve("assertions.http"))
                 setContent { MaterialTheme(colorScheme = lightColorScheme()) { AppRoot(state) } }

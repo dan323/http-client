@@ -2,7 +2,6 @@ package com.dan323.httpclient.desktop
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -37,6 +36,7 @@ import androidx.compose.material3.VerticalDivider
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -100,10 +100,17 @@ private const val NOTICE_MILLIS = 4_000L
 
 internal val mono = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 13.sp)
 
+/**
+ * True when the surrounding [MaterialTheme] is dark. The syntax and JSON palettes follow the theme rather than the
+ * system, so they always match the surfaces they are drawn on (the window picks the theme from the system).
+ */
+@Composable
+internal fun isDarkTheme(): Boolean = MaterialTheme.colorScheme.background.luminance() < 0.5f
+
 @Composable
 fun RowScope.App(state: AppState, parent: Frame? = null) {
     val scope = rememberCoroutineScope()
-    val dark = isSystemInDarkTheme()
+    val dark = isDarkTheme()
 
     // Far left: the folder view, when shown.
     if (state.folderOpen) {
