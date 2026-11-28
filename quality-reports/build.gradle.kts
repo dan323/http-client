@@ -26,10 +26,10 @@ val minBranchCoverage = 0.80
 
 reporting {
     reports {
-        val testAggregateTestReport by registering(AggregateTestReport::class) {
+        register<AggregateTestReport>("testAggregateTestReport") {
             testSuiteName = "test"
         }
-        val testCodeCoverageReport by registering(JacocoCoverageReport::class) {
+        register<JacocoCoverageReport>("testCodeCoverageReport") {
             testSuiteName = "test"
         }
     }
