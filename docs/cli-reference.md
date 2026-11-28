@@ -1,6 +1,6 @@
 # Command line reference
 
-Every option of `httpc`. For a first run, see the [command line guide](guide/cli.md).
+Every option of `httpc`. For a first run, see the [command line guide](../user-guide/site/cli.md).
 
 ```
 ./gradlew :cli:run --args="requests.http --env dev --request login"

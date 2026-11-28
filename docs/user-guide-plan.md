@@ -1,10 +1,10 @@
 # User guide: what is done and the plan for the larger version
 
-The user guide is a small Jekyll site in [`guide/`](guide/) (home, command line, desktop app, IntelliJ plugin), published to GitHub Pages by [`.github/workflows/pages.yml`](../.github/workflows/pages.yml) when `docs/guide/**` changes on `master`. It is plain Markdown with step lists and no screenshots. This page plans the larger setting: screenshots that stay current, a build module, and links from the interfaces. Tasks T28 to T30 in [PLAN.md](PLAN.md) track it.
+The user guide is a small Jekyll site in [`user-guide/site/`](../user-guide/site/) (home, command line, desktop app, IntelliJ plugin), published to GitHub Pages by [`.github/workflows/pages.yml`](../.github/workflows/pages.yml) when `user-guide/site/**` changes on `master`. It is plain Markdown with step lists and no screenshots. This page plans the larger setting: screenshots that stay current, a build module, and links from the interfaces. Tasks T28 to T30 in [PLAN.md](PLAN.md) track it.
 
 ## Today
 
-- Sources: `docs/guide/*.md`, theme `minima`, configured in `docs/guide/_config.yml`. No toolchain beyond the `actions/jekyll-build-pages` step.
+- Sources: `user-guide/site/*.md` (in `docs/guide/` until T29), theme `minima`, configured in `user-guide/site/_config.yml`. No toolchain beyond the `actions/jekyll-build-pages` step.
 - Publishing needs a one-time setting by a repository admin: *Settings > Pages > Build and deployment > Source: GitHub Actions*. The site is then at `https://dan323.github.io/http-client/`.
 - The guides are tutorials ("how do I run my first request"). The reference stays in [features.md](features.md); the guides link to it instead of copying it.
 - Pull requests that change only docs skip the build (see `ci.yml`), so a broken guide page used to be seen only when the Pages workflow ran on `master`. [`guide-check.yml`](../.github/workflows/guide-check.yml) (T28) now builds the site and checks links on pull requests that change the guide.
@@ -13,7 +13,7 @@ The user guide is a small Jekyll site in [`guide/`](guide/) (home, command line,
 
 ### T28: build the site on pull requests and check it
 
-- Run `jekyll build` (the same action as the deploy, without the deploy job) when `docs/guide/**` changes in a pull request, and fail on a broken build.
+- Run `jekyll build` (the same action as the deploy, without the deploy job) when the guide (now `user-guide/site/**`) changes in a pull request, and fail on a broken build.
 - Check links: internal links and the GitHub links into `docs/` and `samples/`.
 - Keep the check outside the required `test`/`plugin`/`quality` checks, or add a path filter so the docs-only skip in `ci.yml` is not defeated.
 
@@ -25,9 +25,9 @@ Principle: a screenshot is either generated from the code at every build, or it 
 
 | Interface       | How                                                                                                                                                                                                                                                                                    | Why                                                                                           |
 |-----------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------|
-| Desktop app     | Generated. `:user-guide:desktopScreenshots` (`DesktopScreenshots.kt` in the `user-guide` module) renders the real composables (`AppRoot`) headless to PNGs, using the sample files and canned responses, and writes them into `docs/guide/assets/desktop/`. | The UI changes often (polish, env editor F17, history F13). Generated images cannot go stale. |
+| Desktop app     | Generated. `:user-guide:desktopScreenshots` (`DesktopScreenshots.kt` in the `user-guide` module) renders the real composables (`AppRoot`) headless to PNGs, using the sample files and canned responses, and writes them into `user-guide/site/assets/desktop/`. | The UI changes often (polish, env editor F17, history F13). Generated images cannot go stale. |
 | Command line    | Not an image. Real output captured by running `httpc` against the mock server (`samples/`) and written as code blocks by `:user-guide:cliTranscripts`.                                                                                                                                                 | Text is searchable, copyable and exact.                                                       |
-| IntelliJ plugin | Manual. A checklist file lists each shot (id, what to open, IDE version, theme, size); images live in `docs/guide/assets/plugin/` and each page states the IDE version they were taken with.                                                                                           | The plugin cannot run headless; this is the one manual part.                                  |
+| IntelliJ plugin | Manual. A checklist file lists each shot (id, what to open, IDE version, theme, size); images live in `user-guide/site/assets/plugin/` and each page states the IDE version they were taken with.                                                                                           | The plugin cannot run headless; this is the one manual part.                                  |
 
 Decisions for T29:
 
@@ -42,7 +42,7 @@ Started with T29: the module exists, with `:user-guide:desktopScreenshots`, `:us
 Only worth adding together with T29. A build-only module like `quality-reports` (not shipped, excluded from coverage and Sonar):
 
 - `:user-guide:desktopScreenshots` and `:user-guide:cliTranscripts` generate the assets above.
-- `:user-guide:site` assembles `docs/guide` plus the generated assets into one folder, which both the pull-request check (T28) and the Pages deploy use, so what CI builds is what is published.
+- `:user-guide:site` assembles `user-guide/site` plus the generated assets into one folder, which both the pull-request check (T28) and the Pages deploy use, so what CI builds is what is published.
 - Keep the Jekyll build for the final step. Moving to a different generator (MkDocs Material, Docusaurus) would add Python or Node to a repository that needs only the JDK today; reconsider only for search or versioned docs.
 
 ### Links from the interfaces (T31)

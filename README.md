@@ -7,7 +7,7 @@ A Postman-style HTTP client that implements a practical subset of the JetBrains 
 - **Command line** (`httpc`): run, check and report on `.http` files, in CI too. `./gradlew :cli:run --args="requests.http --env dev"`. All options: [command line reference](docs/cli-reference.md).
 - **Desktop app** (Windows, macOS, Linux): [README](desktop/README.md).
 - **IntelliJ plugin** (works in Community editions): [README](intellij-plugin/README.md).
-- **Coding agents**: the MCP server `httpc-mcp` and a Claude Code skill: [guide](docs/guide/agents.md), [skill](agent-skill/README.md).
+- **Coding agents**: the MCP server `httpc-mcp` and a Claude Code skill: [guide](user-guide/site/agents.md), [skill](agent-skill/README.md).
 
 Downloads and install steps: [getting started](docs/getting-started.md).
 

@@ -1,12 +1,11 @@
 name: Guide check
 
-# Builds the user guide (docs/guide) the same way pages.yml does, without deploying, and checks its links; and checks
+# Builds the user guide (user-guide/site) the same way pages.yml does, without deploying, and checks its links; and checks
 # that the generated desktop screenshots and command-line transcripts in it are current.
 # Not a required check: the path filter means it only runs when the guide, or what its generated parts show, changes.
 on:
   pull_request:
     paths:
-      - "docs/guide/**"
       - ".github/workflows/guide-check.yml"
       - "user-guide/**"
       - "desktop/src/**"
@@ -36,7 +35,7 @@ jobs:
         run: user-guide/check-links.sh
       - uses: actions/jekyll-build-pages@44a6e6beabd48582f863aeeb6cb2151cc1716697 # v1.0.13
         with:
-          source: ./docs/guide
+          source: ./user-guide/site
           destination: ./_site
 
   # The images are rendered on Linux: fonts differ between systems, so images made on macOS or Windows never match.
@@ -54,8 +53,8 @@ jobs:
         run: xvfb-run -a ./gradlew :user-guide:desktopScreenshots :user-guide:cliTranscripts --console=plain
       - name: Fail if they differ from the committed ones
         run: |
-          git add --intent-to-add docs/guide
-          if ! git diff --exit-code --stat -- docs/guide; then
+          git add --intent-to-add user-guide/site
+          if ! git diff --exit-code --stat -- user-guide/site; then
             echo "::error::The guide's generated screenshots or transcripts are out of date: commit the files of the guide-assets artifact."
             exit 1
           fi
@@ -64,5 +63,5 @@ jobs:
         with:
           name: guide-assets
           path: |
-            docs/guide/assets/desktop/
-            docs/guide/cli.md
+            user-guide/site/assets/desktop/
+            user-guide/site/cli.md

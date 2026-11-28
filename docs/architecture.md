@@ -8,7 +8,7 @@ The project is hexagonal: dependencies point inward only (the rules are in [AGEN
 - `view-model/` — pure view logic (JSON tree/colour spans, status and size formatting, `RunController` run/session cache, `OutcomeDisplay` rows) shared by `desktop` and `intellij-plugin`.
 - `desktop/` — standalone Compose Desktop app for Windows, macOS and Linux ([README](../desktop/README.md)).
 - `quality-reports/` — build-only project for aggregated test and coverage reports ([quality reports](quality.md)).
-- `user-guide/` — build-only project that generates the user guide's desktop screenshots and command-line transcripts, and its link check ([README](../user-guide/README.md)).
+- `user-guide/` — the user guide: its pages in `site/` (published to GitHub Pages), and a build-only project that generates its desktop screenshots and command-line transcripts and checks its links ([README](../user-guide/README.md)).
 - `mock-server/` — local httpbin-style server used by `samples/` (`./gradlew :mock-server:run`).
 - `samples/` — `.http` files for manual testing ([README](../samples/README.md)).
 - `examples/` — a CI smoke-test `.http` file with its environment file (see [getting started](getting-started.md)).

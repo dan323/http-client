@@ -1,5 +1,5 @@
-// Build-only project (not shipped, not in the coverage report): generates the parts of the user guide (docs/guide)
-// that come from the code. See README.md.
+// Build-only project (not shipped, not in the coverage report): holds the user guide (site/, built by Jekyll
+// in the Pages workflow) and generates the parts of it that come from the code. See README.md.
 plugins {
     alias(libs.plugins.kotlin.jvm)
     alias(libs.plugins.kotlin.compose)
@@ -22,12 +22,12 @@ dependencies {
     implementation(compose.desktop.uiTestJUnit4)
 }
 
-val guideDir = rootProject.layout.projectDirectory.dir("docs/guide")
+val guideDir = layout.projectDirectory.dir("site")
 val samplesDir = rootProject.layout.projectDirectory.dir("samples")
 
 tasks.register<JavaExec>("desktopScreenshots") {
     group = "documentation"
-    description = "Renders the desktop screenshots of the user guide into docs/guide/assets/desktop (commit the ones made on Linux)."
+    description = "Renders the desktop screenshots of the user guide into user-guide/site/assets/desktop (commit the ones made on Linux)."
     mainClass = "com.dan323.httpclient.guide.DesktopScreenshotsKt"
     classpath = sourceSets.main.get().runtimeClasspath
     args(guideDir.dir("assets/desktop").asFile.path, samplesDir.asFile.path)

@@ -1,13 +1,22 @@
 # user-guide
 
-Build-only project (not shipped, not in the coverage report) for the parts of the [user guide](../docs/guide/) that come from the code: the desktop screenshots, the command-line transcripts, and the link check. The guide's text stays in `docs/guide/`, where GitHub Pages builds it from. Tasks T29 and T30 in [PLAN.md](../docs/PLAN.md); the reasons are in [user-guide-plan.md](../docs/user-guide-plan.md).
+Everything about the user guide, published at <https://dan323.github.io/http-client/>. Build-only (not shipped, not in the coverage report).
+
+```
+user-guide/
+  site/              the guide itself: Markdown pages, _config.yml, assets/ (Jekyll builds it; nothing else does)
+  src/main/kotlin/   the generators that write the screenshots and transcripts into site/
+  check-links.sh     the link check
+```
+
+**How it fits together.** You write the pages in `site/`. The generators write their output into `site/` too, and it is committed, because the Pages workflow ([pages.yml](../.github/workflows/pages.yml)) runs only Jekyll on `site/`, not Gradle: what is committed is what is published. The *Guide check* workflow makes sure the committed output is still what the generators would produce today. Tasks T29 and T30 in [PLAN.md](../docs/PLAN.md); the reasons are in [user-guide-plan.md](../docs/user-guide-plan.md).
 
 Every picture and every piece of command output in the guide is either generated here or listed in the plugin checklist below with the IDE version it was taken with. No undocumented hand-made image.
 
 | Task / file                            | What it does                                                                     |
 |----------------------------------------|----------------------------------------------------------------------------------|
-| `./gradlew :user-guide:desktopScreenshots` | renders the desktop app into `docs/guide/assets/desktop/*.png`               |
-| `./gradlew :user-guide:cliTranscripts`     | fills the `httpc` transcripts in `docs/guide/cli.md`                          |
+| `./gradlew :user-guide:desktopScreenshots` | renders the desktop app into `site/assets/desktop/*.png`                     |
+| `./gradlew :user-guide:cliTranscripts`     | fills the `httpc` transcripts in `site/cli.md`                                |
 | `check-links.sh`                       | checks the guide's links into the repository, between pages and to its images (bash, run from the repository root) |
 
 The *Guide check* workflow ([guide-check.yml](../.github/workflows/guide-check.yml)) runs all three on Linux in pull requests that touch the guide, this module, or what the generated parts show (the desktop app, the CLI, the samples and the modules they use). It fails when a link is broken or when the generated files differ from the committed ones, and then uploads the regenerated files as the `guide-assets` artifact.
@@ -22,7 +31,7 @@ The *Guide check* workflow ([guide-check.yml](../.github/workflows/guide-check.y
 
 ## Command-line transcripts
 
-`CliTranscripts.kt` fills every block of this form in `docs/guide/cli.md`:
+`CliTranscripts.kt` fills every block of this form in `site/cli.md`:
 
 ````
 <!-- transcript: httpc assertions.http --env dev -->
@@ -39,7 +48,7 @@ Unlike the images, the transcripts are the same on every system, so a local `./g
 
 ## IntelliJ plugin: by hand
 
-The plugin cannot run headless. Its images go in `docs/guide/assets/plugin/`, and the plugin page names the IDE version they were taken with. Take every shot with the same setup:
+The plugin cannot run headless. Its images go in `site/assets/plugin/`, and the plugin page names the IDE version they were taken with. Take every shot with the same setup:
 
 - IntelliJ IDEA Community, the version named on the plugin page (the oldest supported one when possible), theme **IntelliJ Light**, default editor font, IDE window 1280×800, nothing else open.
 - The project is a copy of `samples/` with the mock server running (`./gradlew :mock-server:run`).

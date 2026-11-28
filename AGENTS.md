@@ -9,7 +9,7 @@ A Postman-style HTTP client that implements a practical subset of the JetBrains 
 - `view-model`: UI-toolkit-free logic shared by `desktop` and `intellij-plugin`. Depends on `core` only.
 - Front ends: `cli`, `desktop` (Compose Desktop), `intellij-plugin`.
 - `mcp-server`: MCP server over stdio (`httpc-mcp`) for coding agents; depends on `adapters`, bound by `docs/mcp-safety-model.md`.
-- `mock-server` (httpbin-style server for `samples/`), `quality-reports` and `user-guide` (build-only, not shipped; `user-guide` generates the guide's screenshots and transcripts).
+- `mock-server` (httpbin-style server for `samples/`), `quality-reports` and `user-guide` (build-only, not shipped; `user-guide/site/` is the user guide published to GitHub Pages, and the module generates its screenshots and transcripts).
 
 ## Architecture rules
 
