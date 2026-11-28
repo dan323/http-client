@@ -25,9 +25,9 @@ For each request you see the status line with timing, the response headers and t
 
 With the files of [`samples/`](https://github.com/dan323/http-client/tree/master/samples) and the mock server running, it looks like this:
 
-<!-- transcript: httpc --list basic.http -->
+<!-- transcript: httpc basic.http --list -->
 ```
-$ httpc --list basic.http
+$ httpc basic.http --list
 1. get  GET {{base}}/get?user={{user}}
 2. post-json  POST {{base}}/post
 3. -  GET {{base}}/status/204

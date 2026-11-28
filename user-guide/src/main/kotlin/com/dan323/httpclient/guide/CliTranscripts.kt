@@ -42,6 +42,31 @@ fun main(args: Array<String>) {
     } finally { server.stop() }
 }
 
+/** A sample's plain file name: no folder, so a command can only name a file of the samples copy. */
+private val SAMPLE_FILE = Regex("""[A-Za-z0-9_-]+\.(http|rest)""")
+
+/** Options a transcript may use, with whether each takes a value. None writes files, reads outside the samples or allows more. */
+private val ALLOWED_OPTIONS = mapOf(
+    "--env" to true, "--request" to true, "--var" to true, "--timeout" to true,
+    "--list" to false, "--check" to false, "--quiet" to false, "--fail-on-http-error" to false,
+)
+
+/**
+ * The commands come from the guide's pages, which any pull request can change, so only `httpc SAMPLE.http [OPTION...]`
+ * with [ALLOWED_OPTIONS] is run: no `convert-bruno`, `--output`, `--report-*`, `--allow-*`, or path outside the samples.
+ */
+private fun checkAllowed(command: String, words: List<String>) {
+    fun refuse(why: String): Nothing = throw IllegalArgumentException("Transcript command not allowed ($why): $command")
+    if (words.firstOrNull() != "httpc") refuse("it must start with httpc")
+    if (words.getOrNull(1)?.let(SAMPLE_FILE::matches) != true) refuse("the first argument must be a sample's file name, such as basic.http")
+    var i = 2
+    while (i < words.size) {
+        val takesValue = ALLOWED_OPTIONS[words[i]] ?: refuse("'${words[i]}' is not one of ${ALLOWED_OPTIONS.keys}")
+        if (takesValue && i + 1 >= words.size) refuse("'${words[i]}' needs a value")
+        i += if (takesValue) 2 else 1
+    }
+}
+
 private val MARKED = Regex("""<!-- transcript: (.+?) -->\n```[^\n]*\n.*?```\n<!-- /transcript -->""", RegexOption.DOT_MATCHES_ALL)
 private val USER_AGENT = Regex("""Java-http-client/[0-9.]+""")
 private const val USER_AGENT_SHOWN = "Java-http-client/21"
@@ -49,11 +74,11 @@ private val CONTENT_LENGTH = Regex("""(?im)^(content-length: )(\d+)$""")
 
 private fun transcript(command: String, samplesDir: Path, port: Int): String {
     val words = command.split(Regex("\\s+"))
-    require(words.first() == "httpc") { "A transcript command starts with httpc: $command" }
+    checkAllowed(command, words)
     // A fresh copy per command, so a command that writes files cannot change the next one's output.
     val dir = copyOfSamples(samplesDir)
     // --list sends nothing and refuses --var; every other command gets the mock server's address.
-    val args = words.drop(1).map { if (it.endsWith(".http")) dir.resolve(it).toString() else it } +
+    val args = words.drop(1).map { if (SAMPLE_FILE.matches(it)) dir.resolve(it).toString() else it } +
         if ("--list" in words) emptyList() else listOf("--var", "base=http://localhost:$port")
     val bytes = ByteArrayOutputStream()
     // One stream for both, so the summary on the error stream lands where a terminal shows it.
