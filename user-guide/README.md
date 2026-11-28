@@ -40,7 +40,7 @@ The *Guide check* workflow ([guide-check.yml](../.github/workflows/guide-check.y
 <!-- /transcript -->
 ````
 
-It runs the command in a copy of `samples/` against the mock server and writes what `httpc` prints (standard output and error, in order, and the exit code when it is not 0) between the markers. The mock server's port is shown as `localhost:8080` (as in `samples/http-client.env.json`), the JDK version in the echoed `User-Agent` as `21`, timings as `12 ms` and `0.1s`, and dates as one fixed date; the `content-length` of a response is adjusted to its shown body. Avoid samples with random values (`$uuid`, `$randomInt`): their output changes on every run.
+It runs the command in a copy of `samples/` against the mock server (`--list` and `--check` send nothing and run without it) and writes what `httpc` prints (standard output and error, in order, and the exit code when it is not 0) between the markers, inside `{% raw %}` … `{% endraw %}` so that Jekyll leaves the `{{variables}}` in it alone. The mock server's port is shown as `localhost:8080` (as in `samples/http-client.env.json`), the JDK version in the echoed `User-Agent` as `21`, timings as `12 ms` and `0.1s`, and dates as one fixed date; the `content-length` of a response is adjusted to its shown body. Avoid samples with random values (`$uuid`, `$randomInt`): their output changes on every run.
 
 The pages can be changed by any pull request, so only `httpc SAMPLE.http [OPTION...]` is run: the file is a plain name from `samples/`, and the options are `--env`, `--request`, `--var`, `--timeout`, `--list`, `--check`, `--quiet` and `--fail-on-http-error`. Anything else (`convert-bruno`, `--output`, `--report-*`, `--allow-*`, a path) stops the task with an error.
 

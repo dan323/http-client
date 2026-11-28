@@ -26,6 +26,7 @@ For each request you see the status line with timing, the response headers and t
 With the files of [`samples/`](https://github.com/dan323/http-client/tree/master/samples) and the mock server running, it looks like this:
 
 <!-- transcript: httpc basic.http --list -->
+{% raw %}
 ```
 $ httpc basic.http --list
 1. get  GET {{base}}/get?user={{user}}
@@ -33,9 +34,11 @@ $ httpc basic.http --list
 3. -  GET {{base}}/status/204
 4. headers  GET {{base}}/headers
 ```
+{% endraw %}
 <!-- /transcript -->
 
 <!-- transcript: httpc basic.http --env dev --request get -->
+{% raw %}
 ```
 $ httpc basic.http --env dev --request get
 ### get
@@ -66,6 +69,7 @@ date: Sat, 28 Nov 2026 12:00:00 GMT
 }
 1 request, 1 passed, 0 failed in 0.1s
 ```
+{% endraw %}
 <!-- /transcript -->
 
 ## 3. Use an environment and pick requests
@@ -80,12 +84,14 @@ date: Sat, 28 Nov 2026 12:00:00 GMT
 Add `# @assert` lines under a request. After the response each assertion is printed as `PASS ...` or `FAIL ... -- message`, followed by a total line `Assertions: N passed, M failed`.
 
 <!-- transcript: httpc assertions.http --env dev --quiet -->
+{% raw %}
 ```
 $ httpc assertions.http --env dev --quiet
 FAIL body.$.args.user == nobody -- expected body.$.args.user to equal nobody, but was alice
 3 requests, 2 passed, 1 failed in 0.1s
 (exit code 1)
 ```
+{% endraw %}
 <!-- /transcript -->
 
 ## 5. Check a file without sending it

@@ -33,7 +33,8 @@ fun main(args: Array<String>) {
             val updated = MARKED.replace(text) { m ->
                 filled++
                 val command = m.groupValues[1].trim()
-                "<!-- transcript: $command -->\n```\n${transcript(command, samplesDir, server.port)}```\n<!-- /transcript -->"
+                // {% raw %}: Jekyll evaluates {{...}} even in code blocks, and transcripts show {{variables}} as written.
+                "<!-- transcript: $command -->\n{% raw %}\n```\n${transcript(command, samplesDir, server.port)}```\n{% endraw %}\n<!-- /transcript -->"
             }
             if (updated != text) page.writeText(updated)
         }
@@ -67,7 +68,7 @@ private fun checkAllowed(command: String, words: List<String>) {
     }
 }
 
-private val MARKED = Regex("""<!-- transcript: (.+?) -->\n```[^\n]*\n.*?```\n<!-- /transcript -->""", RegexOption.DOT_MATCHES_ALL)
+private val MARKED = Regex("""<!-- transcript: (.+?) -->\n(?:\{% raw %}\n)?```[^\n]*\n.*?```\n(?:\{% endraw %}\n)?<!-- /transcript -->""", RegexOption.DOT_MATCHES_ALL)
 private val USER_AGENT = Regex("""Java-http-client/[0-9.]+""")
 private const val USER_AGENT_SHOWN = "Java-http-client/21"
 private val CONTENT_LENGTH = Regex("""(?im)^(content-length: )(\d+)$""")
@@ -77,15 +78,26 @@ private fun transcript(command: String, samplesDir: Path, port: Int): String {
     checkAllowed(command, words)
     // A fresh copy per command, so a command that writes files cannot change the next one's output.
     val dir = copyOfSamples(samplesDir)
-    // --list sends nothing and refuses --var; every other command gets the mock server's address.
-    val args = words.drop(1).map { if (SAMPLE_FILE.matches(it)) dir.resolve(it).toString() else it } +
-        if ("--list" in words) emptyList() else listOf("--var", "base=http://localhost:$port")
+    val args = words.drop(1).map { if (SAMPLE_FILE.matches(it)) dir.resolve(it).toString() else it }.withMockServer(words, port)
     val bytes = ByteArrayOutputStream()
     // One stream for both, so the summary on the error stream lands where a terminal shows it.
     val stream = PrintStream(bytes, true, Charsets.UTF_8)
     val code = httpc(args, stream, stream)
     val output = normalize(bytes.toString(Charsets.UTF_8), dir, port)
     return "$ $command\n$output${if (output.endsWith("\n")) "" else "\n"}" + if (code != 0) "(exit code $code)\n" else ""
+}
+
+/**
+ * Points a command that sends requests at the mock server, as `--var base=http://localhost:PORT`. A `--var base=...` the
+ * command already has gets the mock's address instead (a second one is a usage error). `--list` and `--check` send
+ * nothing, so they get nothing: `--list` refuses `--var`, and with `--check` a `base` the command does not define would
+ * hide the undefined-variable problems it reports.
+ */
+private fun List<String>.withMockServer(words: List<String>, port: Int): List<String> {
+    if ("--list" in words || "--check" in words) return this
+    val mock = "base=http://localhost:$port"
+    val own = indices.firstOrNull { it > 0 && this[it - 1] == "--var" && this[it].startsWith("base=") }
+    return if (own != null) toMutableList().also { it[own] = mock } else this + listOf("--var", mock)
 }
 
 /**
