@@ -91,3 +91,20 @@ val checkRuntimeModules = tasks.register("checkRuntimeModules") {
 }
 
 tasks.named("check") { dependsOn(checkRuntimeModules) }
+
+// Screenshots for the user guide (docs/guide/assets/desktop), rendered headless from the real composables by
+// GuideScreenshots with canned responses. Not part of `test` or `check`; regenerate after a UI change and commit the PNGs.
+val guideScreenshotsDir = rootProject.layout.projectDirectory.dir("docs/guide/assets/desktop")
+tasks.test { exclude("**/GuideScreenshots*") }
+tasks.register<Test>("guideScreenshots") {
+    group = "documentation"
+    description = "Renders the desktop screenshots of the user guide into docs/guide/assets/desktop."
+    testClassesDirs = sourceSets.test.get().output.classesDirs
+    classpath = sourceSets.test.get().runtimeClasspath
+    filter { includeTestsMatching("*.GuideScreenshots") }
+    systemProperty("guide.screenshots.dir", guideScreenshotsDir.asFile.path)
+    systemProperty("guide.samples.dir", rootProject.layout.projectDirectory.dir("samples").asFile.path)
+    systemProperty("java.awt.headless", "true")
+    outputs.dir(guideScreenshotsDir)
+    outputs.upToDateWhen { false }
+}

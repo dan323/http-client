@@ -40,6 +40,10 @@ See [../docs/features.md](../docs/features.md) for the `.http` syntax, variables
 gradlew.bat :desktop:run        # Windows
 ```
 
+## Screenshots for the user guide
+
+`./gradlew :desktop:guideScreenshots` renders the app headless (`GuideScreenshots`, a test excluded from `test`) into `docs/guide/assets/desktop/`. The committed images come from Linux: see [docs/guide-assets.md](../docs/guide-assets.md).
+
 ## Build installers
 
 `jpackage` cannot cross-compile, so build each installer on the OS it targets. The JDK 21 toolchain is

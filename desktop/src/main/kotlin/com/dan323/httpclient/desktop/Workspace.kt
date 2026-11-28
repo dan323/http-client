@@ -6,9 +6,11 @@ import com.dan323.httpclient.core.application.environments
 import com.dan323.httpclient.adapters.DefaultTimeout
 import com.dan323.httpclient.adapters.FileAccessPolicy
 import com.dan323.httpclient.adapters.FileHistoryStore
+import com.dan323.httpclient.adapters.JdkHttpExecutor
 import com.dan323.httpclient.adapters.SessionFactory
 import com.dan323.httpclient.adapters.SystemEnvironmentVariables
 import com.dan323.httpclient.core.port.out.Allowlists
+import com.dan323.httpclient.core.port.out.HttpExecutor
 import com.dan323.httpclient.core.application.HttpFileParser
 import com.dan323.httpclient.core.application.HttpParseException
 import com.dan323.httpclient.core.application.RunOutcome
@@ -41,17 +43,19 @@ object Workspace {
  * Runs requests for the desktop app. Owns the HTTP executor (released by [close]) and keeps one session per
  * (file, environment, variables) in a [RunController], so a login request runs once and later sends reuse it.
  * [policy] gets the folders of [allowlists] on top of the system property and environment variable.
+ * [executor] sends the requests (replaced by canned responses for the guide's screenshots).
  */
 class DesktopRunner(
     private val policy: (Allowlists) -> Result<FileAccessPolicy> = { FileAccessPolicy.load(settingsRoots = it.fileRoots, hint = FILE_HINT) },
     private val defaultTimeout: () -> Result<Long> = { DefaultTimeout.load() },
     history: com.dan323.httpclient.core.port.out.HistoryStore = FileHistoryStore(),
+    executor: HttpExecutor = JdkHttpExecutor(),
 ) : AutoCloseable {
     /** What the Settings dialog allows; read when a session is created, so set it and then call [resetChain]. */
     @Volatile var allowlists: Allowlists = Allowlists()
 
     // `>> path` saves work through the session; `<> path` links are kept in the file's .http-history, like the CLI and the plugin
-    private val factory = SessionFactory(history = history)
+    private val factory = SessionFactory(executor, history)
     private val controller = RunController(UpwardEnvironmentLocator()) { file ->
         val granted = allowlists
         policy(granted).mapCatching {

@@ -10,6 +10,8 @@ All notable changes to this project are documented here. The format follows
 - Desktop app and IDE plugin: the `{{$env.NAME}}` names and the folders `< path` / `>> path` may use can be allowed in the settings (desktop: **Settings…**; plugin: **Settings | Tools | HTTP Client: Allowed Access**), on top of `HTTPC_ALLOW_ENV` / `HTTPC_ALLOW_FILE_ROOTS` and their `-D` properties. Kept in the app's or IDE's own settings, never in a project, and used from the next run. Refused paths and names now point to the settings.
 - A `Host`, `Content-Length`, `Connection`, `Expect` or `Upgrade` header written in a request is no longer dropped silently: the run warns about it (CLI stderr, MCP `warnings`), and `--check`, the desktop app and the plugin report it as `dropped-header`. The header is still not sent (the HTTP client controls it, and may omit it: `Expect: 100-continue` is never sent).
 
+- User guide: screenshots of the desktop app, rendered headless from the real UI by `./gradlew :desktop:guideScreenshots`, and command-line transcripts filled from real runs by `./gradlew :cli:guideTranscripts`. The *Guide check* workflow regenerates both and fails when the committed ones are out of date. How it works, and the checklist for the plugin images taken by hand: `docs/guide-assets.md`.
+
 ### Fixed
 
 - The cookie jar compared internationalised domain names as written: the Public Suffix List's Unicode rules (`公司.cn`) never matched a host in punycode (`xn--55qx5d.cn`), so a cookie with `Domain=xn--55qx5d.cn` was accepted and sent to every site under that suffix. Rules, hosts and `Domain` attributes are now all compared in punycode.

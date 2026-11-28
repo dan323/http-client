@@ -2,6 +2,7 @@
 # Checks the links in docs/guide/*.md that point into this repository:
 #  - https://github.com/<repo>/(blob|tree)/master/<path>[#anchor] must name a file or folder that exists
 #  - {{ '/page/' | relative_url }} must name a page in docs/guide
+#  - {{ '/assets/file.png' | relative_url }} must name a file under docs/guide/assets
 # Both quote forms of relative_url are accepted. Run from the repository root. External sites are not checked (they would make the check flaky).
 set -euo pipefail
 
@@ -28,5 +29,14 @@ while IFS=: read -r file page; do
     fail=1
   fi
 done < <(grep -oHE "\{\{ ['\"]/[a-z0-9/_-]*['\"] \| relative_url \}\}" docs/guide/*.md)
+
+while IFS=: read -r file asset; do
+  path="${asset#*[\'\"]/}"
+  path="${path%%[\'\"]*}"
+  if [[ ! -f "docs/guide/$path" ]]; then
+    echo "$file: broken asset link: $asset (no docs/guide/$path)"
+    fail=1
+  fi
+done < <(grep -oHE "\{\{ ['\"]/assets/[A-Za-z0-9/._-]+['\"] \| relative_url \}\}" docs/guide/*.md)
 
 exit $fail

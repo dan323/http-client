@@ -19,6 +19,8 @@ The user guide is a small Jekyll site in [`guide/`](guide/) (home, command line,
 
 ### T29: screenshots
 
+Done for the desktop app and the command line, as planned below; the plugin images are still to be taken by the checklist. How to regenerate: [guide-assets.md](guide-assets.md).
+
 Principle: a screenshot is either generated from the code at every build, or it is dated and has a checklist. Never an undocumented hand-made image.
 
 | Interface       | How                                                                                                                                                                                                                                                                                    | Why                                                                                           |
@@ -58,4 +60,3 @@ The site documents the latest release. Each page names the version it was writte
 
 - Name of the Pages address (project site on `github.io/http-client` as configured, or a custom domain).
 - Whether the guide should also be shipped inside the installers for offline use.
-- Which screenshots the first generated set contains (suggestion: file open with the request list, a response with a failed and a passed assertion, the environment picker open).

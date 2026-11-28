@@ -21,10 +21,14 @@ A window for Windows, macOS and Linux with a file editor, a list of the requests
 
 The app reopens the last file, its environment and the window position the next time you start it.
 
+![The desktop app with samples/assertions.http open: the request list on the left, the editor in the middle]({{ '/assets/desktop/request-list.png' | relative_url }})
+
 ## 3. Choose an environment
 
 1. Open the **Environment** picker. It lists `none` and every name in the nearest `http-client.env.json`.
 2. Pick one. `none` uses only the variables written in the file.
+
+![The environment picker open, listing none, dev and httpbin]({{ '/assets/desktop/environment-picker.png' | relative_url }})
 
 ## 4. Send a request
 
@@ -32,6 +36,9 @@ The app reopens the last file, its environment and the window position the next 
 2. Press **Send**, or **Ctrl+Enter** (**Cmd+Enter** on macOS). The file is saved first.
 3. Read the **Response**: status, time and size, then **Headers** and **Body**. Switch the body between **Pretty** and **Raw**, and use **Copy** to put it on the clipboard.
 4. If the file has `# @assert` lines, each result is shown as PASS or FAIL under the status line.
+
+   ![A response with one assertion that passed and one that failed]({{ '/assets/desktop/assertion-results.png' | relative_url }})
+
 5. While a request runs, a small spinner shows under the request list. To stop a request that is taking too long, press **Cancel** (next to **Send**; it is enabled only while a request runs) or **Esc**. The response area shows **Cancelled** instead of an error, and results that had already arrived stay.
 
 Errors (an undefined variable, a connection failure, a parse problem) are shown in the response area instead of a response.

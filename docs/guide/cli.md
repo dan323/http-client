@@ -23,6 +23,51 @@ permalink: /cli/
 
 For each request you see the status line with timing, the response headers and the body. A summary such as `1 requests, 1 passed in 0.4s` goes to the error stream, so standard output holds only response data.
 
+With the files of [`samples/`](https://github.com/dan323/http-client/tree/master/samples) and the mock server running, it looks like this:
+
+<!-- transcript: httpc --list basic.http -->
+```
+$ httpc --list basic.http
+1. get  GET {{base}}/get?user={{user}}
+2. post-json  POST {{base}}/post
+3. -  GET {{base}}/status/204
+4. headers  GET {{base}}/headers
+```
+<!-- /transcript -->
+
+<!-- transcript: httpc basic.http --env dev --request get -->
+```
+$ httpc basic.http --env dev --request get
+### get
+HTTP 200 (12 ms)
+content-length: 510
+content-type: application/json
+date: Sat, 28 Nov 2026 12:00:00 GMT
+
+{
+    "method": "GET",
+    "url": "http://localhost:8080/get?user=alice",
+    "args": {
+        "user": "alice"
+    },
+    "headers": {
+        "Accept": "application/json",
+        "Connection": "Upgrade, HTTP2-Settings",
+        "Http2-settings": "AAEAAEAAAAIAAAAAAAMAAAAAAAQBAAAAAAUAAEAAAAYABgAA",
+        "Host": "localhost:8080",
+        "Upgrade": "h2c",
+        "User-agent": "Java-http-client/21",
+        "Content-length": "0"
+    },
+    "data": "",
+    "form": {},
+    "files": {},
+    "json": null
+}
+1 request, 1 passed, 0 failed in 0.1s
+```
+<!-- /transcript -->
+
 ## 3. Use an environment and pick requests
 
 1. Put an `http-client.env.json` next to your file (see the [home page]({{ '/' | relative_url }})).
@@ -33,6 +78,15 @@ For each request you see the status line with timing, the response headers and t
 ## 4. Check responses
 
 Add `# @assert` lines under a request. After the response each assertion is printed as `PASS ...` or `FAIL ... -- message`, followed by a total line `Assertions: N passed, M failed`.
+
+<!-- transcript: httpc assertions.http --env dev --quiet -->
+```
+$ httpc assertions.http --env dev --quiet
+FAIL body.$.args.user == nobody -- expected body.$.args.user to equal nobody, but was alice
+3 requests, 2 passed, 1 failed in 0.1s
+(exit code 1)
+```
+<!-- /transcript -->
 
 ## 5. Check a file without sending it
 
