@@ -7,8 +7,8 @@ on:
   pull_request:
     paths:
       - "docs/guide/**"
-      - ".github/scripts/check-guide-links.sh"
       - ".github/workflows/guide-check.yml"
+      - "user-guide/**"
       - "desktop/src/**"
       - "desktop/build.gradle.kts"
       - "cli/src/**"
@@ -33,7 +33,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Check links into the repository and between guide pages
-        run: .github/scripts/check-guide-links.sh
+        run: user-guide/check-links.sh
       - uses: actions/jekyll-build-pages@44a6e6beabd48582f863aeeb6cb2151cc1716697 # v1.0.13
         with:
           source: ./docs/guide
@@ -51,7 +51,7 @@ jobs:
           java-version: 21
       - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6
       - name: Regenerate the desktop screenshots and the command-line transcripts
-        run: xvfb-run -a ./gradlew :desktop:guideScreenshots :cli:guideTranscripts --console=plain
+        run: xvfb-run -a ./gradlew :user-guide:desktopScreenshots :user-guide:cliTranscripts --console=plain
       - name: Fail if they differ from the committed ones
         run: |
           git add --intent-to-add docs/guide

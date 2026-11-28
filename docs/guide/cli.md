@@ -53,11 +53,11 @@ date: Sat, 28 Nov 2026 12:00:00 GMT
     "headers": {
         "Accept": "application/json",
         "Connection": "Upgrade, HTTP2-Settings",
-        "Http2-settings": "AAEAAEAAAAIAAAAAAAMAAAAAAAQBAAAAAAUAAEAAAAYABgAA",
+        "Content-length": "0",
         "Host": "localhost:8080",
+        "Http2-settings": "AAEAAEAAAAIAAAAAAAMAAAAAAAQBAAAAAAUAAEAAAAYABgAA",
         "Upgrade": "h2c",
-        "User-agent": "Java-http-client/21",
-        "Content-length": "0"
+        "User-agent": "Java-http-client/21"
     },
     "data": "",
     "form": {},

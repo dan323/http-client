@@ -1,0 +1,51 @@
+# user-guide
+
+Build-only project (not shipped, not in the coverage report) for the parts of the [user guide](../docs/guide/) that come from the code: the desktop screenshots, the command-line transcripts, and the link check. The guide's text stays in `docs/guide/`, where GitHub Pages builds it from. Tasks T29 and T30 in [PLAN.md](../docs/PLAN.md); the reasons are in [user-guide-plan.md](../docs/user-guide-plan.md).
+
+Every picture and every piece of command output in the guide is either generated here or listed in the plugin checklist below with the IDE version it was taken with. No undocumented hand-made image.
+
+| Task / file                            | What it does                                                                     |
+|----------------------------------------|----------------------------------------------------------------------------------|
+| `./gradlew :user-guide:desktopScreenshots` | renders the desktop app into `docs/guide/assets/desktop/*.png`               |
+| `./gradlew :user-guide:cliTranscripts`     | fills the `httpc` transcripts in `docs/guide/cli.md`                          |
+| `check-links.sh`                       | checks the guide's links into the repository, between pages and to its images (bash, run from the repository root) |
+
+The *Guide check* workflow ([guide-check.yml](../.github/workflows/guide-check.yml)) runs all three on Linux in pull requests that touch the guide, this module, or what the generated parts show (the desktop app, the CLI, the samples and the modules they use). It fails when a link is broken or when the generated files differ from the committed ones, and then uploads the regenerated files as the `guide-assets` artifact.
+
+## Desktop screenshots
+
+`DesktopScreenshots.kt` renders the real composables headless (`runDesktopComposeUiTest`, outside any test) with everything that could change fixed: `samples/assertions.http` open, 1280×800, light theme, and canned responses (a fixed body and a 12 ms duration) through `DesktopRunner`'s `executor`. The images change only when the UI does.
+
+- **Linux only.** Fonts differ between systems, so images made on macOS or Windows never match the committed ones. When the check fails after a UI change, take the new images from the run's `guide-assets` artifact and commit them.
+- **A new scene:** add a function to `DesktopScreenshots`, call it from `main`, reference the PNG from the page as `{{ '/assets/desktop/NAME.png' | relative_url }}` (the link check fails on a missing file), and commit the image from the artifact.
+- Keep each image under about 150 KB.
+
+## Command-line transcripts
+
+`CliTranscripts.kt` fills every block of this form in `docs/guide/cli.md`:
+
+````
+<!-- transcript: httpc assertions.http --env dev -->
+```
+```
+<!-- /transcript -->
+````
+
+It runs the command in a copy of `samples/` against the mock server and writes what `httpc` prints (standard output and error, in order, and the exit code when it is not 0) between the markers. The mock server's port is shown as `localhost:8080` (as in `samples/http-client.env.json`), the JDK version in the echoed `User-Agent` as `21`, timings as `12 ms` and `0.1s`, and dates as one fixed date; the `content-length` of a response is adjusted to its shown body. Avoid samples with random values (`$uuid`, `$randomInt`): their output changes on every run.
+
+Unlike the images, the transcripts are the same on every system, so a local `./gradlew :user-guide:cliTranscripts` gives what CI expects.
+
+## IntelliJ plugin: by hand
+
+The plugin cannot run headless. Its images go in `docs/guide/assets/plugin/`, and the plugin page names the IDE version they were taken with. Take every shot with the same setup:
+
+- IntelliJ IDEA Community, the version named on the plugin page (the oldest supported one when possible), theme **IntelliJ Light**, default editor font, IDE window 1280×800, nothing else open.
+- The project is a copy of `samples/` with the mock server running (`./gradlew :mock-server:run`).
+
+| Id                       | What to open                                                                                   | Taken with |
+|--------------------------|------------------------------------------------------------------------------------------------|------------|
+| `plugin-run-gutter.png`  | `assertions.http` in the editor, the green run icons in the gutter visible, environment `dev`  | not yet    |
+| `plugin-environment.png` | the environment picker in the editor header, open                                              | not yet    |
+| `plugin-response.png`    | **HTTP Response** tool window after running `expected-failure` with `dev` (one PASS, one FAIL) | not yet    |
+
+When a shot is retaken, update its row and the version on the plugin page.

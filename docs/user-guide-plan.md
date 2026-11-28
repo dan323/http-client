@@ -19,7 +19,7 @@ The user guide is a small Jekyll site in [`guide/`](guide/) (home, command line,
 
 ### T29: screenshots
 
-Done for the desktop app and the command line, as planned below; the plugin images are still to be taken by the checklist. How to regenerate: [guide-assets.md](guide-assets.md).
+Done for the desktop app and the command line, as planned below; the plugin images are still to be taken by the checklist. The generators are in the `user-guide` module, started with T30 below; how to regenerate: [its README](../user-guide/README.md).
 
 Principle: a screenshot is either generated from the code at every build, or it is dated and has a checklist. Never an undocumented hand-made image.
 
@@ -36,6 +36,8 @@ Decisions for T29:
 - Keep each image under about 150 KB.
 
 ### T30: a `user-guide` Gradle subproject
+
+Started with T29: the module exists, with `:user-guide:desktopScreenshots`, `:user-guide:cliTranscripts` and the link check. Still open: `:user-guide:site`.
 
 Only worth adding together with T29. A build-only module like `quality-reports` (not shipped, excluded from coverage and Sonar):
 
