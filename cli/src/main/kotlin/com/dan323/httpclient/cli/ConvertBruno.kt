@@ -14,7 +14,7 @@ internal const val CONVERT_USAGE = """       httpc convert-bruno <collection-dir
 
 /** `httpc convert-bruno DIR --out DIR`: returns the exit code (0 converted, 1 failed, 2 bad usage). */
 internal fun convertBruno(args: List<String>, out: PrintStream, err: PrintStream): Int {
-    val usage = { err.println("usage:\n$CONVERT_USAGE"); 2 }
+    val usage = { err.println("usage:\n$CONVERT_USAGE\n\nGuide: $GUIDE_URL"); 2 }
     var source: String? = null
     var target: String? = null
     var i = 0

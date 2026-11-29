@@ -15,6 +15,7 @@ import com.intellij.openapi.project.Project
 import com.intellij.openapi.wm.ToolWindow
 import com.intellij.openapi.wm.ToolWindowFactory
 import com.intellij.ui.JBColor
+import com.intellij.ui.components.ActionLink
 import com.intellij.ui.components.JBScrollPane
 import com.intellij.ui.content.ContentFactory
 import java.awt.BorderLayout
@@ -73,6 +74,7 @@ class ResponseToolWindowFactory : ToolWindowFactory, DumbAware {
         val top = JPanel(BorderLayout(8, 0)).apply {
             border = BorderFactory.createEmptyBorder(4, 8, 4, 8)
             add(JPanel(FlowLayout(FlowLayout.LEFT, 8, 0)).apply { add(reset); add(cancel) }, BorderLayout.WEST)
+            add(ActionLink("Help") { openGuide() }.apply { toolTipText = "Open the user guide for this plugin in the browser" }, BorderLayout.EAST)
         }
         val panel = JPanel(BorderLayout()).apply {
             add(top, BorderLayout.NORTH)

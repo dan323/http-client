@@ -112,4 +112,6 @@ A complete GitHub Actions job is in [Getting started](https://github.com/dan323/
 
 ## More
 
+Options that cannot be read (an unknown or repeated option, a missing value), or `httpc --help`, print the usage with a link to this page (exit code `2`). Other usage errors, such as `--output` with several requests, print only what is wrong.
+
 All options, report formats and exit codes: [feature reference, command line](https://github.com/dan323/http-client/blob/master/docs/features.md#command-line).

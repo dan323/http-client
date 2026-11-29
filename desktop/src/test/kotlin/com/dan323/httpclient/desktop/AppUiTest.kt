@@ -1,5 +1,8 @@
 package com.dan323.httpclient.desktop
 
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsEnabled
@@ -36,6 +39,22 @@ class AppUiTest {
                 "# @name me\nGET {{base}}/bearer\nAuthorization: Bearer {{login.response.body.$.json.token}}\n",
         )
         return AppState().also { it.open(file) }
+    }
+
+    @Test fun helpOpensTheDesktopGuide() = runComposeUiTest {
+        val opened = mutableListOf<String>()
+        val handler = object : UriHandler { override fun openUri(uri: String) { opened += uri } }
+        setContent { CompositionLocalProvider(LocalUriHandler provides handler) { AppRoot(AppState()) } }
+        onNodeWithTag("help").performClick()
+        assertEquals(listOf("https://dan323.github.io/http-client/desktop/"), opened)
+        onNodeWithTag("help-fallback").assertDoesNotExist()
+    }
+
+    @Test fun helpShowsTheAddressWhenNoBrowserOpens() = runComposeUiTest {
+        val handler = object : UriHandler { override fun openUri(uri: String) = throw IllegalStateException("no browser") }
+        setContent { CompositionLocalProvider(LocalUriHandler provides handler) { AppRoot(AppState()) } }
+        onNodeWithTag("help").performClick()
+        onNodeWithText("Open https://dan323.github.io/http-client/desktop/ in a browser").assertExists()
     }
 
     @Test fun listsRequestsAndShowsFileName() = runComposeUiTest {

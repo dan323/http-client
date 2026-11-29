@@ -46,6 +46,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.focus.FocusRequester
@@ -126,7 +127,7 @@ fun RowScope.App(state: AppState, parent: Frame? = null) {
             OutlinedButton(contentPadding = CompactButtonPadding, onClick = { state.showFolder(!state.folderOpen) }, modifier = Modifier.testTag("folder-toggle")) { Text("Folder") }
         }
         if (state.file == null) Text("No file open", fontWeight = FontWeight.Bold)   // with a file open its tab shows the name
-        RecentFilesMenu(state)
+        RecentFilesAndHelp(state)
         EnvironmentPicker(state)
         // Wraps: the editor button's label grows while environments are edited.
         @OptIn(ExperimentalLayoutApi::class)
@@ -458,4 +459,25 @@ private fun chooseFile(parent: Frame?, title: String, save: Boolean): Path? {
     val name = dialog.file ?: return null
     val path = Path.of(dialog.directory, name)
     return if (save && !name.endsWith(".http")) path.resolveSibling("$name.http") else path
+}
+
+/** The desktop page of the user guide, opened by [HelpButton]. */
+internal const val GUIDE_URL = "https://dan323.github.io/http-client/desktop/"
+
+/**
+ * **Recent files** and **Help**, which opens the guide in the system browser; when no browser can be opened, the
+ * address to open by hand is shown below them.
+ */
+@Composable
+private fun RecentFilesAndHelp(state: AppState) {
+    val uriHandler = LocalUriHandler.current
+    var failed by remember { mutableStateOf(false) }
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        RecentFilesMenu(state)
+        OutlinedButton(
+            onClick = { failed = runCatching { uriHandler.openUri(GUIDE_URL) }.isFailure },
+            modifier = Modifier.testTag("help"),
+        ) { Text("Help", maxLines = 1) }
+    }
+    if (failed) SelectionContainer { Text("Open $GUIDE_URL in a browser", style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("help-fallback")) }
 }
