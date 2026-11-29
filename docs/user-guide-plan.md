@@ -1,6 +1,6 @@
 # User guide: what is done and the plan for the larger version
 
-The user guide is a small Jekyll site in [`user-guide/site/`](../user-guide/site/) (home, command line, desktop app, IntelliJ plugin), published to GitHub Pages by [`.github/workflows/pages.yml`](../.github/workflows/pages.yml) when `user-guide/site/**` changes on `master`. It is plain Markdown with step lists and no screenshots. This page plans the larger setting: screenshots that stay current, a build module, and links from the interfaces. Tasks T28 to T30 in [PLAN.md](PLAN.md) track it.
+The user guide is a small Jekyll site in [`user-guide/site/`](../user-guide/site/) (home, command line, desktop app, IntelliJ plugin), published to GitHub Pages by [`.github/workflows/pages.yml`](../.github/workflows/pages.yml) when `user-guide/site/**` changes on `master`. It is plain Markdown with step lists and no screenshots. This page plans the larger setting: screenshots that stay current, a build module, and links from the interfaces. Tasks T28 to T31 in [PLAN.md](PLAN.md) track it.
 
 ## Today
 
@@ -37,12 +37,12 @@ Decisions for T29:
 
 ### T30: a `user-guide` Gradle subproject
 
-Started with T29: the module exists, with `:user-guide:desktopScreenshots`, `:user-guide:cliTranscripts` and the link check. Still open: `:user-guide:site`.
+Done: the module has `:user-guide:desktopScreenshots`, `:user-guide:cliTranscripts` and `:user-guide:checkLinks`, and the guide is built by one reusable workflow, [`guide-build.yml`](../.github/workflows/guide-build.yml) (link check, then Jekyll), which both the *Guide check* and the Pages deploy call.
 
 Only worth adding together with T29. A build-only module like `quality-reports` (not shipped, excluded from coverage and Sonar):
 
 - `:user-guide:desktopScreenshots` and `:user-guide:cliTranscripts` generate the assets above.
-- `:user-guide:site` assembles `user-guide/site` plus the generated assets into one folder, which both the pull-request check (T28) and the Pages deploy use, so what CI builds is what is published.
+- The planned `:user-guide:site` (assembling `user-guide/site` and the generated assets into one folder) was not built: since T29 the generated assets are committed into `user-guide/site`, so that folder is already the whole site, and such a task would only copy it. What it was for, the pull-request check and the deploy building the same thing, comes from the shared `guide-build.yml` instead, which needs no Java in the deploy.
 - Keep the Jekyll build for the final step. Moving to a different generator (MkDocs Material, Docusaurus) would add Python or Node to a repository that needs only the JDK today; reconsider only for search or versioned docs.
 
 ### Links from the interfaces (T31)
