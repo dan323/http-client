@@ -41,5 +41,6 @@ class ConvertBrunoTest {
         assertEquals(2, run("convert-bruno", "a", "b", "--out", "x"))
         assertEquals(2, run("convert-bruno", "a", "--out", "x", "--out", "y"))
         assertEquals(2, run("convert-bruno", "a", "--out"))
+        assertContains(err.toString(), "Guide: https://dan323.github.io/http-client/cli/")
     }
 }
