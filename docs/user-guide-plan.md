@@ -47,7 +47,7 @@ Only worth adding together with T29. A build-only module like `quality-reports` 
 
 ### Links from the interfaces (T31)
 
-When the guide is stable:
+Done as planned: the address is `GUIDE_URL` in `desktop/.../App.kt`, `intellij-plugin/.../Guide.kt` and `cli/.../Main.kt`.
 
 - Desktop: a *Help* button (or menu entry) that opens the guide page for the desktop app in the system browser.
 - Plugin: a *Help* link on the tool window and on the environment header, using the platform's browse action.

@@ -35,6 +35,9 @@ import java.nio.file.Path
 import com.dan323.httpclient.core.application.ReportEntry
 import kotlin.system.exitProcess
 
+/** The command-line page of the user guide; printed with the usage. */
+internal const val GUIDE_URL = "https://dan323.github.io/http-client/cli/"
+
 private const val USAGE = """Usage: httpc <file.http> [--env NAME] [--request NAME|INDEX] [--allow-env NAME[,NAME]] [--list]
                   [--report-json FILE] [--report-junit FILE] [--allow-file-root DIR]
                   [--quiet] [--output FILE] [--var NAME=VALUE] [--timeout DURATION]
@@ -70,7 +73,9 @@ $CONVERT_USAGE
 
 A summary line ("3 requests, 2 passed, 1 failed in 1.2s") always goes to stderr after a run.
 (report/output paths must differ from the .http file and each other;
-exit 1 = failed run, 3 = passed but a report/output file is unwritable)"""
+exit 1 = failed run, 3 = passed but a report/output file is unwritable)
+
+Guide: $GUIDE_URL"""
 
 data class Options(
     val file: Path,

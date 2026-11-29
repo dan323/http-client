@@ -5,6 +5,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Links to the user guide from each interface (T31): a **Help** button in the desktop app (it shows the address when no browser can be opened), a **Help** link in the plugin's **HTTP Response** tool window and in the environment header, and a `Guide:` line at the end of the `httpc` usage (printed for wrong arguments and `httpc --help`). Each opens the guide page for that interface; the address is one constant per front end (`GUIDE_URL`).
+
 ## [0.7.0] - 2026-11-29
 
 Highlights:

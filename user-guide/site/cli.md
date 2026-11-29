@@ -112,4 +112,6 @@ A complete GitHub Actions job is in [Getting started](https://github.com/dan323/
 
 ## More
 
+Wrong arguments, or `httpc --help`, print the usage with a link to this page (exit code `2`).
+
 All options, report formats and exit codes: [feature reference, command line](https://github.com/dan323/http-client/blob/master/docs/features.md#command-line).
