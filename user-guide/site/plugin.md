@@ -39,7 +39,7 @@ The file is saved before the request runs. Only one request runs at a time; star
 
 2. Or right-click in the editor and choose **Select HTTP Environment**.
 
-The choice starts as `(none)` after every IDE restart and applies to runs from every file. A request that uses a variable such as `base` fails with an undefined-variable error until you pick an environment that defines it.
+The choice starts as `(none)`, is remembered per project when the IDE restarts and applies to runs from every file. If the saved environment no longer exists, running a request says so; pick another one. A request that uses a variable such as `base` fails with an undefined-variable error until you pick an environment that defines it.
 
 ## 4. Requests that depend on each other
 
