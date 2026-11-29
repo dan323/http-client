@@ -5,27 +5,37 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-11-29
+
+Highlights:
+
+- **IntelliJ plugin:** the environment picker in the editor header works again (its list closed as soon as it opened), and `$env` names and file roots can be allowed in **Settings | Tools | HTTP Client: Allowed Access**.
+- **Desktop app:** the same allow lists under **Settings…**.
+- **Requests:** a `Host`, `Content-Length`, `Connection`, `Expect` or `Upgrade` header written in a request is reported instead of dropped silently; cookies for internationalised domains are checked against the public suffixes correctly.
+- **MCP server:** results as structured content with an output schema; chained requests no longer hide the status, body and plain headers of the responses they use; `initialize` reports the real version.
+- **User guide:** screenshots of the desktop app and the plugin, and command-line transcripts from real runs, all checked on every pull request; `docs/stability.md` says what 1.0.0 will keep compatible.
+
 ### Added
 
 - Desktop app and IDE plugin: the `{{$env.NAME}}` names and the folders `< path` / `>> path` may use can be allowed in the settings (desktop: **Settings…**; plugin: **Settings | Tools | HTTP Client: Allowed Access**), on top of `HTTPC_ALLOW_ENV` / `HTTPC_ALLOW_FILE_ROOTS` and their `-D` properties. Kept in the app's or IDE's own settings, never in a project, and used from the next run. Refused paths and names now point to the settings.
 - A `Host`, `Content-Length`, `Connection`, `Expect` or `Upgrade` header written in a request is no longer dropped silently: the run warns about it (CLI stderr, MCP `warnings`), and `--check`, the desktop app and the plugin report it as `dropped-header`. The header is still not sent (the HTTP client controls it, and may omit it: `Expect: 100-continue` is never sent).
-
 - User guide: screenshots of the desktop app, rendered headless from the real UI by `./gradlew :user-guide:desktopScreenshots`, and command-line transcripts filled from real runs by `./gradlew :user-guide:cliTranscripts`, in the new build-only `user-guide` module. The module now holds the whole guide: its pages moved from `docs/guide/` to `user-guide/site/` (the published address is unchanged), and its link check from `.github/scripts/`. The *Guide check* workflow regenerates both and fails when the committed ones are out of date. How it works, and the checklist for the plugin images taken by hand: `user-guide/README.md`.
 - User guide build (T30): the link check and the Jekyll build are one reusable workflow, `.github/workflows/guide-build.yml`, called by both the *Guide check* on pull requests and the Pages deploy, so the deploy publishes the build a pull request checked and stops on a broken link. `./gradlew :user-guide:checkLinks` runs the link check locally.
 - Mock server: the echoed request `headers` are sorted by name (their order used to vary between runs).
 - User guide: pictures of the IntelliJ plugin (run icons, environment picker, **HTTP Response** window with assertion results), taken by hand.
+- `docs/stability.md`: what stays compatible from 1.0.0 on (CLI options and exit codes, the JSON and JUnit report schemas, the MCP tool arguments and results, the `.http` dialect) and how something is deprecated before it goes.
+
+### Changed
+
+- MCP server: tool results are sent as MCP structured content (`structuredContent`, with an `outputSchema` per tool; the same JSON stays in the text part). A refusal or failure still has text only.
+- Build: Gradle 9.9.3, and the foojay toolchain resolver, so a missing Java toolchain is downloaded.
 
 ### Fixed
 
 - IntelliJ plugin: the environment picker in the editor header closed its list as soon as it opened, so no environment could be picked from it. Re-reading the environments when the list opened gave the combo a new model, and Swing hides an open popup when the model changes; the list is now updated in place.
 - The cookie jar compared internationalised domain names as written: the Public Suffix List's Unicode rules (`公司.cn`) never matched a host in punycode (`xn--55qx5d.cn`), so a cookie with `Domain=xn--55qx5d.cn` was accepted and sent to every site under that suffix. Rules, hosts and `Domain` attributes are now all compared in punycode.
 - MCP server: a chained request no longer blanks the earlier responses it refers to. The status (`{{login.response.status}}`), the whole body (`{{login.response.body.*}}`) and the plain headers (`content-type`, `content-length`, `content-encoding`, `content-language`, `date`, `server`, `etag`, `last-modified`, `cache-control`, `vary`, `accept-ranges`, `connection`, `allow`, `age`, `expires`) of an earlier response are shown as they are; values picked out of a body (`body.$.token`, an XPath) and every other header are still replaced by their variable name. `RequestSession.substitutedValues()` no longer lists the shown ones. Before, a `whole-body` request made the whole `login` body show as `{{login.response.body.*}}` and every `application/json` as `{{login.response.headers.content-type}}`.
-
 - `httpc-mcp` reported the version `0.1.0` in its `initialize` reply whatever the release; it now reports the project version (read from `httpc-mcp.properties`, filled in by the build). 0.6.0 still reports `0.1.0`.
-
-### Changed
-
-- MCP server: tool results are sent as MCP structured content (`structuredContent`, with an `outputSchema` per tool; the same JSON stays in the text part). A refusal or failure still has text only.
 
 ## [0.6.0] - 2026-11-22
 
