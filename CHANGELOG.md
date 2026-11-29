@@ -11,6 +11,7 @@ All notable changes to this project are documented here. The format follows
 - A `Host`, `Content-Length`, `Connection`, `Expect` or `Upgrade` header written in a request is no longer dropped silently: the run warns about it (CLI stderr, MCP `warnings`), and `--check`, the desktop app and the plugin report it as `dropped-header`. The header is still not sent (the HTTP client controls it, and may omit it: `Expect: 100-continue` is never sent).
 
 - User guide: screenshots of the desktop app, rendered headless from the real UI by `./gradlew :user-guide:desktopScreenshots`, and command-line transcripts filled from real runs by `./gradlew :user-guide:cliTranscripts`, in the new build-only `user-guide` module. The module now holds the whole guide: its pages moved from `docs/guide/` to `user-guide/site/` (the published address is unchanged), and its link check from `.github/scripts/`. The *Guide check* workflow regenerates both and fails when the committed ones are out of date. How it works, and the checklist for the plugin images taken by hand: `user-guide/README.md`.
+- User guide build (T30): the link check and the Jekyll build are one reusable workflow, `.github/workflows/guide-build.yml`, called by both the *Guide check* on pull requests and the Pages deploy, so the deploy publishes the build a pull request checked and stops on a broken link. `./gradlew :user-guide:checkLinks` runs the link check locally.
 - Mock server: the echoed request `headers` are sorted by name (their order used to vary between runs).
 
 ### Fixed

@@ -41,3 +41,10 @@ tasks.register<JavaExec>("cliTranscripts") {
     classpath = sourceSets.main.get().runtimeClasspath
     args(samplesDir.asFile.path, guideDir.file("cli.md").asFile.path)
 }
+
+tasks.register<Exec>("checkLinks") {
+    group = "verification"
+    description = "Checks the guide's links into the repository, between its pages and to its images (needs bash; CI runs it in guide-build.yml)."
+    workingDir = rootProject.projectDir
+    commandLine("bash", "user-guide/check-links.sh")
+}
