@@ -12,9 +12,9 @@ sonar {
         property("sonar.projectKey", "dan323_http-client")
         property("sonar.organization", "dan323")
         property("sonar.host.url", "https://sonarcloud.io")
-        // The plugin is not in the merged JaCoCo report (its tests need an IDE), so it is excluded from coverage
-        // only; analysis for bugs and smells still covers it.
-        property("sonar.coverage.exclusions", "intellij-plugin/**")
+        // The plugin is not in the merged JaCoCo report (its tests need an IDE), and user-guide is a build-only
+        // generator with no tests, so both are excluded from coverage only; analysis for bugs and smells still covers them.
+        property("sonar.coverage.exclusions", "intellij-plugin/**,user-guide/**")
         property(
             "sonar.coverage.jacoco.xmlReportPaths",
             layout.projectDirectory.file("quality-reports/build/reports/jacoco/testCodeCoverageReport/testCodeCoverageReport.xml").asFile.absolutePath,

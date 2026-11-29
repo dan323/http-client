@@ -38,20 +38,21 @@ object Workspace {
 }
 
 /**
- * Runs requests for the desktop app. Owns the HTTP executor (released by [close]) and keeps one session per
+ * Runs requests for the desktop app. Owns [factory] (closed by [close]) and keeps one session per
  * (file, environment, variables) in a [RunController], so a login request runs once and later sends reuse it.
  * [policy] gets the folders of [allowlists] on top of the system property and environment variable.
+ * [history] is used by the default [factory] only (the user guide's screenshots pass a factory with canned responses).
  */
 class DesktopRunner(
     private val policy: (Allowlists) -> Result<FileAccessPolicy> = { FileAccessPolicy.load(settingsRoots = it.fileRoots, hint = FILE_HINT) },
     private val defaultTimeout: () -> Result<Long> = { DefaultTimeout.load() },
     history: com.dan323.httpclient.core.port.out.HistoryStore = FileHistoryStore(),
+    // `>> path` saves work through the session; `<> path` links are kept in the file's .http-history, like the CLI and the plugin
+    private val factory: SessionFactory = SessionFactory(history = history),
 ) : AutoCloseable {
     /** What the Settings dialog allows; read when a session is created, so set it and then call [resetChain]. */
     @Volatile var allowlists: Allowlists = Allowlists()
 
-    // `>> path` saves work through the session; `<> path` links are kept in the file's .http-history, like the CLI and the plugin
-    private val factory = SessionFactory(history = history)
     private val controller = RunController(UpwardEnvironmentLocator()) { file ->
         val granted = allowlists
         policy(granted).mapCatching {

@@ -17,4 +17,4 @@ Point the agent at [`skills/http-client/SKILL.md`](skills/http-client/SKILL.md) 
 
 ## Keeping it true
 
-The skill restates behaviour documented in [`docs/features.md`](../docs/features.md). When the dialect or the CLI options change, update `SKILL.md` in the same change. It describes what exists only, the command line and the MCP server's five tools (see the [guide](../docs/guide/agents.md) and [`mcp-server/README.md`](../mcp-server/README.md)); the limits of the server are in [`docs/mcp-safety-model.md`](../docs/mcp-safety-model.md), so change the skill's "With the MCP tools" section with them.
+The skill restates behaviour documented in [`docs/features.md`](../docs/features.md). When the dialect or the CLI options change, update `SKILL.md` in the same change. It describes what exists only, the command line and the MCP server's five tools (see the [guide](../user-guide/site/agents.md) and [`mcp-server/README.md`](../mcp-server/README.md)); the limits of the server are in [`docs/mcp-safety-model.md`](../docs/mcp-safety-model.md), so change the skill's "With the MCP tools" section with them.

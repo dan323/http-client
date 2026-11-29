@@ -80,8 +80,9 @@ class MockServer(port: Int = 8080) {
         }
     }
 
+    /** Sorted by name: the request's header map has no stable order, and the guide's transcripts must not change between runs. */
     private fun headers(ex: HttpExchange) = JsonObject(
-        ex.requestHeaders.entries.associate { (k, v) -> k to JsonPrimitive(v.joinToString(", ")) },
+        ex.requestHeaders.entries.associate { (k, v) -> k to JsonPrimitive(v.joinToString(", ")) }.toSortedMap(),
     )
 
     private fun echo(ex: HttpExchange): JsonObject {

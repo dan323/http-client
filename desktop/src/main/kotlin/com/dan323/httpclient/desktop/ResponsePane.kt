@@ -20,7 +20,6 @@ import java.awt.FileDialog
 import java.awt.Frame
 import java.nio.file.Files
 import java.nio.file.Path
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -253,7 +252,7 @@ private fun rememberSection(o: RunOutcome, entry: OutcomeEntry): Section {
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun ResponsePane(outcomes: List<RunOutcome>, modifier: Modifier = Modifier, bodyCutNote: String? = null) {
-    val colors = if (isSystemInDarkTheme()) JsonColors.Dark else JsonColors.Light
+    val colors = if (isDarkTheme()) JsonColors.Dark else JsonColors.Light
     val models = remember { OutcomeModels() }
     LaunchedEffect(outcomes) { models.update(outcomes) }
     val listState = rememberLazyListState()

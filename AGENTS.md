@@ -9,7 +9,7 @@ A Postman-style HTTP client that implements a practical subset of the JetBrains 
 - `view-model`: UI-toolkit-free logic shared by `desktop` and `intellij-plugin`. Depends on `core` only.
 - Front ends: `cli`, `desktop` (Compose Desktop), `intellij-plugin`.
 - `mcp-server`: MCP server over stdio (`httpc-mcp`) for coding agents; depends on `adapters`, bound by `docs/mcp-safety-model.md`.
-- `mock-server` (httpbin-style server for `samples/`) and `quality-reports` (build-only, not shipped).
+- `mock-server` (httpbin-style server for `samples/`), `quality-reports` and `user-guide` (build-only, not shipped; `user-guide/site/` is the user guide published to GitHub Pages, and the module generates its screenshots and transcripts).
 
 ## Architecture rules
 
@@ -27,7 +27,7 @@ Hexagonal; dependencies point inward only.
 - IntelliJ plugin: `./gradlew :intellij-plugin:buildPlugin`.
 - Desktop installer runtime: `./gradlew :desktop:checkRuntimeModules` (fails if the app needs a JDK module missing from the jlink runtime; list in `desktop/build.gradle.kts`).
 - Coverage and reports: `./gradlew :quality-reports:qualityReports`. Fails if merged coverage drops below the floor in `quality-reports/build.gradle.kts` (lines 95 %, branches 80 %). Raise the floor, never lower it.
-- Sonar coverage ignores `intellij-plugin/**` (its tests need an IDE and are not in the JaCoCo report; bug and smell analysis still covers it), so keep logic that can be tested without an IDE in `view-model` on its merits, not for coverage.
+- Sonar coverage ignores `intellij-plugin/**` and the build-only `user-guide/**` (its tests need an IDE and are not in the JaCoCo report; bug and smell analysis still covers it), so keep logic that can be tested without an IDE in `view-model` on its merits, not for coverage.
 - Mutation tests on `core` and `view-model`: `./gradlew :core:pitest :view-model:pitest` (fail below 80 % and 85 %; CI runs them once a day, not on every push).
 - Dependency versions are in `gradle/libs.versions.toml`.
 
