@@ -19,4 +19,6 @@ object HttpTokens {
     val BODY_TEXT = HttpTokenType("BODY_TEXT")
     val FILE_REF = HttpTokenType("FILE_REF")
     val VARIABLE = HttpTokenType("VARIABLE")
+    val DIRECTIVE = HttpTokenType("DIRECTIVE")
+    val DIRECTIVE_VALUE = HttpTokenType("DIRECTIVE_VALUE")
 }

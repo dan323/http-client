@@ -1,6 +1,10 @@
 package com.dan323.httpclient.core.application
 
-enum class HttpTokenKind { WHITESPACE, SEPARATOR, COMMENT, METHOD, URL, HEADER_NAME, COLON, HEADER_VALUE, BODY_TEXT, FILE_REF, VARIABLE }
+/**
+ * The kinds of [HttpToken]. In a directive line before a request (`# @assert status == 200`), the `#` is a [COMMENT], `@assert` a
+ * [DIRECTIVE] and the rest a [DIRECTIVE_VALUE] (with [VARIABLE]s split out).
+ */
+enum class HttpTokenKind { WHITESPACE, SEPARATOR, COMMENT, METHOD, URL, HEADER_NAME, COLON, HEADER_VALUE, BODY_TEXT, FILE_REF, VARIABLE, DIRECTIVE, DIRECTIVE_VALUE }
 
 /** A token covering `[start, end)`; offsets are relative to the text that was lexed. */
 data class HttpToken(val kind: HttpTokenKind, val start: Int, val end: Int)
@@ -34,6 +38,8 @@ object HttpLineLexer {
         }
 
         val trimmed = line.trim()
+        // Before the request line, `# @name x` and the other settings are directives, as the parser reads them.
+        val directive = if (mode == Mode.BEFORE) HttpLineSyntax.DIRECTIVE.matchEntire(trimmed) else null
         var next = mode
         when {
             line.startsWith("###") -> { add(HttpTokenKind.SEPARATOR, 0, line.length); next = Mode.BEFORE }
@@ -61,6 +67,19 @@ object HttpLineLexer {
                 next = Mode.BODY
             }
             mode == Mode.BODY -> addText(HttpTokenKind.BODY_TEXT, 0, line.length)
+            directive != null -> {
+                val indent = line.length - line.trimStart().length
+                val prefixEnd = indent + if (trimmed.startsWith("#")) 1 else 2
+                val tagStart = line.indexOf('@', prefixEnd)
+                val tagEnd = tagStart + 1 + directive.groupValues[1].length
+                val valueStart = line.length - line.substring(tagEnd).trimStart().length
+                add(HttpTokenKind.WHITESPACE, 0, indent)
+                add(HttpTokenKind.COMMENT, indent, prefixEnd)
+                add(HttpTokenKind.WHITESPACE, prefixEnd, tagStart)
+                add(HttpTokenKind.DIRECTIVE, tagStart, tagEnd)
+                add(HttpTokenKind.WHITESPACE, tagEnd, valueStart)
+                addText(HttpTokenKind.DIRECTIVE_VALUE, valueStart, line.length)
+            }
             trimmed.startsWith("#") || trimmed.startsWith("//") -> add(HttpTokenKind.COMMENT, 0, line.length)
             mode == Mode.BEFORE && HttpLineSyntax.fileVariable(trimmed) != null -> {
                 // `@name = value` is a file variable, not the request line; the mode stays BEFORE.

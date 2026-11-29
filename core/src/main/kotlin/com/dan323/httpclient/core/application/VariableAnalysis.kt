@@ -282,7 +282,6 @@ class VariableAnalysis private constructor(
         private val firstIndexOfName = HashMap<String, Int>()
         private val dynamicChecks = HashMap<String, String>()
         private val parser = HttpFileParser()
-        private val settingTag = Regex("""^(?:#|//)\s*@([A-Za-z][\w-]*)(?:\s+(.*))?$""")
         private val nameTag = Regex("""^(?:#|//)\s*@name\s+(\S+)""")
 
         fun run(): VariableAnalysis {
@@ -342,7 +341,7 @@ class VariableAnalysis private constructor(
                 }
                 if (HttpLineSyntax.isComment(t)) {
                     nameTag.find(t)?.let { declared = i to it }
-                    settingTag.matchEntire(t)?.let { m ->
+                    HttpLineSyntax.DIRECTIVE.matchEntire(t)?.let { m ->
                         val key = m.groupValues[1]
                         val g = m.groups[2]
                         if (g != null && owner != null) {

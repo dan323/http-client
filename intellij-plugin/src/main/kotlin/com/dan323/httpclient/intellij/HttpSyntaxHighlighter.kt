@@ -21,6 +21,7 @@ class HttpSyntaxHighlighter : SyntaxHighlighterBase() {
         HttpTokens.HEADER_NAME -> HEADER_NAME
         HttpTokens.VARIABLE -> VARIABLE
         HttpTokens.FILE_REF -> FILE_REF
+        HttpTokens.DIRECTIVE -> DIRECTIVE
         else -> emptyArray()
     }
 
@@ -32,6 +33,8 @@ class HttpSyntaxHighlighter : SyntaxHighlighterBase() {
         val HEADER_NAME = arrayOf(createTextAttributesKey("HTTPCLIENT_HEADER_NAME", Colors.INSTANCE_FIELD))
         val VARIABLE = arrayOf(createTextAttributesKey("HTTPCLIENT_VARIABLE", Colors.TEMPLATE_LANGUAGE_COLOR))
         val FILE_REF = arrayOf(createTextAttributesKey("HTTPCLIENT_FILE_REF", Colors.METADATA))
+        // `@name`, `@assert`... in `# @name x`: the annotation color, as JetBrains' HTTP Client shows them. The value is plain text.
+        val DIRECTIVE = arrayOf(createTextAttributesKey("HTTPCLIENT_DIRECTIVE", Colors.METADATA))
     }
 }
 

@@ -19,7 +19,7 @@ The plugin needs IDE version 2026.1 or newer. It has been tried by hand on Intel
 
 ## 2. Run a request
 
-1. Open or create a file ending in `.http`. Methods, URLs, headers, variables and comments are highlighted.
+1. Open or create a file ending in `.http`. Methods, URLs, headers, variables, comments and directives such as `# @name` and `# @assert` are highlighted.
 2. Click the green run icon in the gutter next to a request. The icon runs its own request wherever the caret is.
 
    ![samples/assertions.http in the editor, with the environment dev in the header and a green run icon next to each request]({{ '/assets/plugin/plugin-run-gutter.png' | relative_url }})
