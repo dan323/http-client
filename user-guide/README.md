@@ -50,7 +50,7 @@ Unlike the images, the transcripts are the same on every system, so a local `./g
 
 The plugin cannot run headless. Its images go in `site/assets/plugin/`, and the plugin page names the IDE version they were taken with. Take every shot with the same setup:
 
-- IntelliJ IDEA Community, the version named on the plugin page (the oldest supported one when possible), theme **IntelliJ Light**, default editor font, IDE window 1280×800, nothing else open.
+- The setup of the current images: IntelliJ IDEA Ultimate 2026.1.5 (the version named on the plugin page), a dark theme, default editor font, nothing else open. To change the setup, retake all three shots together.
 - The project is a copy of `samples/` with the mock server running (`./gradlew :mock-server:run`).
 
 | Id                       | What to open                                                                                   | Taken with                    |

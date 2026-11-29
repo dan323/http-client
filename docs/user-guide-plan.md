@@ -19,7 +19,7 @@ The user guide is a small Jekyll site in [`user-guide/site/`](../user-guide/site
 
 ### T29: screenshots
 
-Done for the desktop app and the command line, as planned below; the plugin images are still to be taken by the checklist. The generators are in the `user-guide` module, started with T30 below; how to regenerate: [its README](../user-guide/README.md).
+Done, as planned below: the desktop images and the command-line transcripts are generated, and the plugin images were taken by hand by the checklist. The generators are in the `user-guide` module, started with T30 below; how to regenerate: [its README](../user-guide/README.md).
 
 Principle: a screenshot is either generated from the code at every build, or it is dated and has a checklist. Never an undocumented hand-made image.
 
