@@ -16,6 +16,7 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- IntelliJ plugin: the environment picker in the editor header closed its list as soon as it opened, so no environment could be picked from it. Re-reading the environments when the list opened gave the combo a new model, and Swing hides an open popup when the model changes; the list is now updated in place.
 - The cookie jar compared internationalised domain names as written: the Public Suffix List's Unicode rules (`公司.cn`) never matched a host in punycode (`xn--55qx5d.cn`), so a cookie with `Domain=xn--55qx5d.cn` was accepted and sent to every site under that suffix. Rules, hosts and `Domain` attributes are now all compared in punycode.
 - MCP server: a chained request no longer blanks the earlier responses it refers to. The status (`{{login.response.status}}`), the whole body (`{{login.response.body.*}}`) and the plain headers (`content-type`, `content-length`, `content-encoding`, `content-language`, `date`, `server`, `etag`, `last-modified`, `cache-control`, `vary`, `accept-ranges`, `connection`, `allow`, `age`, `expires`) of an earlier response are shown as they are; values picked out of a body (`body.$.token`, an XPath) and every other header are still replaced by their variable name. `RequestSession.substitutedValues()` no longer lists the shown ones. Before, a `whole-body` request made the whole `login` body show as `{{login.response.body.*}}` and every `application/json` as `{{login.response.headers.content-type}}`.
 
