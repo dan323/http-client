@@ -19,7 +19,7 @@ Every picture and every piece of command output in the guide is either generated
 | `./gradlew :user-guide:cliTranscripts`     | fills the `httpc` transcripts in `site/cli.md`                                |
 | `./gradlew :user-guide:checkLinks`     | runs `check-links.sh`: checks the guide's links into the repository, between pages and to its images (needs bash) |
 
-The *Guide check* workflow ([guide-check.yml](../.github/workflows/guide-check.yml)) runs the link check and the Jekyll build (through `guide-build.yml`) and both generators on Linux in pull requests that touch the guide, this module, or what the generated parts show (the desktop app, the CLI, the samples and the modules they use). It fails when a link is broken or when the generated files differ from the committed ones, and then uploads the regenerated files as the `guide-assets` artifact.
+The *Guide check* workflow ([guide-check.yml](../.github/workflows/guide-check.yml)) runs the link check and the Jekyll build (through `guide-build.yml`) and both generators on Linux in pull requests that touch the guide, this module, or what the generated parts show (the desktop app, the CLI, the samples and the modules they use). Its `guide` job fails when a link is broken or Jekyll fails. Its `generated` job fails when the generated files differ from the committed ones, and only then uploads the regenerated files as the `guide-assets` artifact.
 
 ## Desktop screenshots
 
