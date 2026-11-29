@@ -15,20 +15,28 @@ Adds `.http` files to IntelliJ IDEA (Community or Ultimate) and other IntelliJ-b
 3. Restart the IDE.
 4. **IntelliJ IDEA Ultimate only:** also disable its bundled **HTTP Client** plugin (**Settings > Plugins > Installed**). Both plugins claim `.http` files, so keep only one.
 
-The plugin needs IDE version 2026.1 or newer. It has been tried by hand on IntelliJ IDEA Ultimate 2026.3.
+The plugin needs IDE version 2026.1 or newer. It has been tried by hand on IntelliJ IDEA Ultimate 2026.3. The pictures on this page were taken with IntelliJ IDEA Ultimate 2026.1.5.
 
 ## 2. Run a request
 
 1. Open or create a file ending in `.http`. Methods, URLs, headers, variables and comments are highlighted.
 2. Click the green run icon in the gutter next to a request. The icon runs its own request wherever the caret is.
+
+   ![samples/assertions.http in the editor, with the environment dev in the header and a green run icon next to each request]({{ '/assets/plugin/plugin-run-gutter.png' | relative_url }})
+
 3. Or put the caret in a request, right-click and choose **Run HTTP Request**. The shortcut is **Ctrl+Alt+R**.
 4. Before the first run the **HTTP Response** tool window explains these ways to run a request. After a run it opens at the bottom with the status, headers and body. JSON bodies are pretty-printed. If the file has `# @assert` lines, their results are listed too.
+
+   ![The HTTP Response tool window after running expected-failure: 200 OK, one assertion passed and one failed]({{ '/assets/plugin/plugin-response.png' | relative_url }})
 
 The file is saved before the request runs. Only one request runs at a time; starting another shows a balloon and does nothing.
 
 ## 3. Choose an environment
 
 1. At the top of every `.http` editor there is an environment picker. Click it and choose `dev`, `prod`… (the names in the nearest `http-client.env.json`) or `(none)`.
+
+   ![The environment picker open, listing none, dev and httpbin]({{ '/assets/plugin/plugin-environment.png' | relative_url }})
+
 2. Or right-click in the editor and choose **Select HTTP Environment**.
 
 The choice starts as `(none)` after every IDE restart and applies to runs from every file. A request that uses a variable such as `base` fails with an undefined-variable error until you pick an environment that defines it.

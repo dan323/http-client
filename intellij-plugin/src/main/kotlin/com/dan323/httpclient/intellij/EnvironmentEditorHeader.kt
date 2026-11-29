@@ -31,7 +31,8 @@ class EnvironmentEditorHeaderProvider : EditorNotificationProvider, DumbAware {
 
 private class EnvironmentHeaderPanel(project: Project, private val editor: FileEditor, private val file: VirtualFile) : EditorNotificationPanel(editor, Status.Info) {
     private val service = project.getService(HttpClientService::class.java)
-    private val combo = JComboBox<String>()
+    private val items = DefaultComboBoxModel<String>()
+    private val combo = JComboBox(items)
     private var model: EnvironmentPickerModel? = null
 
     // A new model each time the panel is shown; its choice listener is removed when the panel is hidden or replaced.
@@ -42,10 +43,19 @@ private class EnvironmentHeaderPanel(project: Project, private val editor: FileE
             { listener -> service.onEnvironmentChoice(scope, listener); { Disposer.dispose(scope) } },
             { ApplicationManager.getApplication().executeOnPooledThread(it) }, { SwingUtilities.invokeLater(it) },
         ) { state ->
-            combo.model = DefaultComboBoxModel(state.items.map { it.label }.toTypedArray())
-            combo.selectedIndex = state.selected
+            setItems(state.items.map { it.label })
+            if (combo.selectedIndex != state.selected) combo.selectedIndex = state.selected
             combo.toolTipText = state.hint
         }
+    }
+
+    // Update the one model in place: giving the combo a new model hides its popup (BasicComboPopup), and the list is
+    // reloaded right as it opens, so a new model would close it at once.
+    private fun setItems(labels: List<String>) {
+        if ((0 until items.size).map { items.getElementAt(it) } == labels) return
+        items.removeAllElements()
+        items.addAll(labels)
+        if (combo.isPopupVisible) { combo.hidePopup(); combo.showPopup() }   // resize the open list to the new entries
     }
 
     init {

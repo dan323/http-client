@@ -53,10 +53,10 @@ The plugin cannot run headless. Its images go in `site/assets/plugin/`, and the 
 - IntelliJ IDEA Community, the version named on the plugin page (the oldest supported one when possible), theme **IntelliJ Light**, default editor font, IDE window 1280×800, nothing else open.
 - The project is a copy of `samples/` with the mock server running (`./gradlew :mock-server:run`).
 
-| Id                       | What to open                                                                                   | Taken with |
-|--------------------------|------------------------------------------------------------------------------------------------|------------|
-| `plugin-run-gutter.png`  | `assertions.http` in the editor, the green run icons in the gutter visible, environment `dev`  | not yet    |
-| `plugin-environment.png` | the environment picker in the editor header, open                                              | not yet    |
-| `plugin-response.png`    | **HTTP Response** tool window after running `expected-failure` with `dev` (one PASS, one FAIL) | not yet    |
+| Id                       | What to open                                                                                   | Taken with                    |
+|--------------------------|------------------------------------------------------------------------------------------------|-------------------------------|
+| `plugin-run-gutter.png`  | `assertions.http` in the editor, the green run icons in the gutter visible, environment `dev`  | Ultimate 2026.1.5, dark theme |
+| `plugin-environment.png` | the environment picker in the editor header, open                                              | Ultimate 2026.1.5, dark theme |
+| `plugin-response.png`    | **HTTP Response** tool window after running `expected-failure` with `dev` (one PASS, one FAIL) | Ultimate 2026.1.5, dark theme |
 
 When a shot is retaken, update its row and the version on the plugin page.
