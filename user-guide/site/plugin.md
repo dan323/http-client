@@ -55,4 +55,6 @@ Problems are underlined while you type: an undefined variable, a bad request ref
 
 ## More
 
+The **Help** link in the **HTTP Response** tool window and in the environment header opens this page.
+
 Behavior and limits: [feature reference, IntelliJ plugin](https://github.com/dan323/http-client/blob/master/docs/features.md#intellij-plugin) and the [plugin README](https://github.com/dan323/http-client/blob/master/intellij-plugin/README.md).

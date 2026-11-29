@@ -1,8 +1,11 @@
 package com.dan323.httpclient.cli
 
 import com.dan323.httpclient.core.domain.RequestTemplate
+import java.io.ByteArrayOutputStream
+import java.io.PrintStream
 import java.nio.file.Path
 import kotlin.test.Test
+import kotlin.test.assertContains
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
@@ -44,6 +47,16 @@ class MainTest {
         assertNull(parseArgs(listOf("f.http", "--allow-file-root", "")))
         assertNull(parseArgs(listOf("f.http", "--allow-file-root", "  ")))
         assertNull(parseArgs(listOf("f.http", "--allow-file-root", "/")))
+    }
+
+    @Test fun usageLinksToTheGuide() {
+        for (args in listOf(listOf("--help"), emptyList(), listOf("f.http", "--nope"))) {
+            val out = ByteArrayOutputStream()
+            val err = ByteArrayOutputStream()
+            assertEquals(2, run(args, PrintStream(out), PrintStream(err)), "$args")
+            assertContains(err.toString(), "Guide: https://dan323.github.io/http-client/cli/")
+            assertEquals("", out.toString(), "$args")
+        }
     }
 
     @Test fun rejectsBadArgs() {

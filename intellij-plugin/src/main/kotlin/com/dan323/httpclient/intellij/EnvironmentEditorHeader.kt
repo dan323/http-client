@@ -61,6 +61,7 @@ private class EnvironmentHeaderPanel(project: Project, private val editor: FileE
     init {
         text("Environment:")
         add(combo)
+        createActionLabel("Help") { openGuide() }
         combo.addActionListener { model?.select(combo.selectedIndex) }
         // Re-read the env file whenever the list is about to open (mouse or keyboard).
         combo.addPopupMenuListener(object : PopupMenuListener {
