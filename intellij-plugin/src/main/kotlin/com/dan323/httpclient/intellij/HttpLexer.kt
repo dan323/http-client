@@ -70,5 +70,7 @@ class HttpLexer : LexerBase() {
         HttpTokenKind.BODY_TEXT -> HttpTokens.BODY_TEXT
         HttpTokenKind.FILE_REF -> HttpTokens.FILE_REF
         HttpTokenKind.VARIABLE -> HttpTokens.VARIABLE
+        HttpTokenKind.DIRECTIVE -> HttpTokens.DIRECTIVE
+        HttpTokenKind.DIRECTIVE_VALUE -> HttpTokens.DIRECTIVE_VALUE
     }
 }

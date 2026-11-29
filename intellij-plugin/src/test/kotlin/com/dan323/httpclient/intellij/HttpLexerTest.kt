@@ -43,6 +43,18 @@ class HttpLexerTest {
         )
     }
 
+    @Test fun directivesGetTheirOwnTokens() {
+        val tokens = lex("# @name a\n# @assert x == {{y}}\nGET /x\n").filter { it.first != TokenType.WHITE_SPACE }
+        assertEquals(
+            listOf(
+                HttpTokens.COMMENT to "#", HttpTokens.DIRECTIVE to "@name", HttpTokens.DIRECTIVE_VALUE to "a",
+                HttpTokens.COMMENT to "#", HttpTokens.DIRECTIVE to "@assert", HttpTokens.DIRECTIVE_VALUE to "x == ", HttpTokens.VARIABLE to "{{y}}",
+                HttpTokens.METHOD to "GET", HttpTokens.URL to "/x",
+            ),
+            tokens,
+        )
+    }
+
     @Test fun restartAtStateZeroLineStartMatchesFullLex() {
         val text = "GET /a\n\nbody\n###\nPOST /b\nX: y\n"
         val lexer = HttpLexer()

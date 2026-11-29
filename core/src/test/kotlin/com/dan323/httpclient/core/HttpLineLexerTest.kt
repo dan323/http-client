@@ -39,6 +39,23 @@ class HttpLineLexerTest {
         )
     }
 
+    @Test fun `directives before the request line are split into the comment marker, the tag and the value`() {
+        assertEquals(
+            listOf(
+                COMMENT to "#", DIRECTIVE to "@name", DIRECTIVE_VALUE to "login",
+                COMMENT to "//", DIRECTIVE to "@no-redirect",
+                COMMENT to "#", DIRECTIVE to "@assert", DIRECTIVE_VALUE to "body.$.user == ", VARIABLE to "{{user}}",
+                COMMENT to "# a plain comment @here", METHOD to "GET", URL to "/x",
+            ),
+            kinds("# @name login\n  //@no-redirect\n# @assert body.$.user == {{user}}\n# a plain comment @here\nGET /x\n"),
+        )
+    }
+
+    @Test fun `a directive-like comment after the request line stays a comment`() {
+        assertEquals(listOf(METHOD to "GET", URL to "/x", COMMENT to "# @name late"), kinds("GET /x\n# @name late\n"))
+        assertEquals(listOf(COMMENT to "# @1bad"), kinds("# @1bad\n"))
+    }
+
     @Test fun variablesInHeadersAndBodies() {
         assertEquals(
             listOf(METHOD to "GET", URL to "/u", HEADER_NAME to "A", COLON to ":", HEADER_VALUE to " Bearer ", VARIABLE to "{{login.response.body.$.t}}",
@@ -52,7 +69,7 @@ class HttpLineLexerTest {
     }
 
     @Test fun tokensAreOrderedAndNeverOverlap() {
-        val text = "# @name a\nPOST {{base}}/x HTTP/1.1\nA: {{v}}\n\n{\"k\": \"{{b}}\"}\n###\nhttp://h\n"
+        val text = "# @name a  \n  // @assert x == {{y}}\n# @no-redirect\nPOST {{base}}/x HTTP/1.1\nA: {{v}}\n\n{\"k\": \"{{b}}\"}\n###\nhttp://h\n"
         val tokens = HttpLineLexer.tokenize(text)
         tokens.zipWithNext().forEach { (a, b) -> assert(a.end <= b.start) { "$a overlaps $b" } }
         assertEquals(text.length - text.count { it == '\n' }, tokens.sumOf { it.end - it.start })

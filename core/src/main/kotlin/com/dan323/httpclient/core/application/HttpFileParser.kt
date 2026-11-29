@@ -18,7 +18,6 @@ class HttpFileParser : ParseHttpFile {
     private val nameTag = Regex("""^(?:#|//)\s*@name\s+(\S+)""")
     /** JetBrains settings this client knows of but does not implement; they warn instead of being dropped silently. */
     private val ignoredSettings = setOf("no-auto-encoding", "connection-timeout", "no-log", "use-os-credentials")
-    private val settingTag = Regex("""^(?:#|//)\s*@([A-Za-z][\w-]*)(?:\s+(.*))?$""")
 
     override fun parse(text: String): HttpFile {
         val blocks = mutableListOf(0 to mutableListOf<String>())
@@ -45,7 +44,7 @@ class HttpFileParser : ParseHttpFile {
             HttpLineSyntax.fileVariable(l)?.let { fileVariables[it.groupValues[1]] = it.groupValues[2].trim(); i++; continue }
             if (HttpLineSyntax.isComment(l)) {
                 nameTag.find(l)?.let { name = it.groupValues[1] }
-                settingTag.matchEntire(l)?.let { m ->
+                HttpLineSyntax.DIRECTIVE.matchEntire(l)?.let { m ->
                     if (m.groupValues[1] == "assert") assertions += stripTrailingComment(m.groupValues[2])
                     else if (m.groupValues[1] != "name") {
                         settings[m.groupValues[1]] = m.groupValues[2].trim()

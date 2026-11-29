@@ -7,7 +7,7 @@ import kotlin.test.assertNull
 
 class SyntaxHighlightingTest {
     private val p = HighlightPalette.Light
-    private val text = "# note\nPOST {{base}}/x\nAccept: */*\n\nbody\n###\nGET /y\n"
+    private val text = "# note\n# @name login\nPOST {{base}}/x\nAccept: */*\n\nbody\n###\nGET /y\n"
     private val styled = highlight(text, p)
 
     private fun colorAt(needle: String, from: Int = 0) =
@@ -26,6 +26,7 @@ class SyntaxHighlightingTest {
 
     @Test fun coloursEachTokenKind() {
         assertEquals(p.comment, colorAt("# note"))
+        assertEquals(p.directive, colorAt("@name"))
         assertEquals(p.method, colorAt("POST"))
         assertEquals(p.variable, colorAt("{{base}}"))
         assertEquals(p.url, colorAt("/x"))
@@ -36,6 +37,7 @@ class SyntaxHighlightingTest {
 
     @Test fun plainPartsAreNotStyled() {
         assertNull(colorAt("body"))
+        assertNull(colorAt("login"))
         assertNull(colorAt("*/*"))
     }
 

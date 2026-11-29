@@ -27,6 +27,12 @@ object HttpLineSyntax {
      */
     val CLIENT_CONTROLLED_HEADERS = setOf("host", "content-length", "connection", "expect", "upgrade")
 
+    /**
+     * A `# @setting [value]` or `// @setting [value]` directive line (trimmed): group 1 is the setting name (`name`, `assert`,
+     * `timeout`...), group 2 the value, if any. Only the comment lines before a request line are directives.
+     */
+    val DIRECTIVE = Regex("""^(?:#|//)\s*@([A-Za-z][\w-]*)(?:\s+(.*))?$""")
+
     fun isClientControlledHeader(name: String) = name.trim().lowercase() in CLIENT_CONTROLLED_HEADERS
 
     /**

@@ -19,7 +19,7 @@ import com.dan323.httpclient.core.application.HttpTokenKind
 /** Colors for each kind of `.http` token; one palette per theme. */
 class HighlightPalette(
     val method: Color, val url: Color, val headerName: Color, val variable: Color,
-    val comment: Color, val separator: Color, val fileRef: Color,
+    val comment: Color, val separator: Color, val fileRef: Color, val directive: Color,
     val error: Color = Color(0xFFC62828), val warning: Color = Color(0xFFB26A00),
     val match: Color = Color(0x66FFD54F), val currentMatch: Color = Color(0xCCFF9800),
 ) {
@@ -31,6 +31,7 @@ class HighlightPalette(
         HttpTokenKind.COMMENT -> SpanStyle(color = comment, fontStyle = FontStyle.Italic)
         HttpTokenKind.SEPARATOR -> SpanStyle(color = separator, fontWeight = FontWeight.Bold)
         HttpTokenKind.FILE_REF -> SpanStyle(color = fileRef)
+        HttpTokenKind.DIRECTIVE -> SpanStyle(color = directive)
         else -> null
     }
 
@@ -38,10 +39,12 @@ class HighlightPalette(
         val Light = HighlightPalette(
             method = Color(0xFF0033B3), url = Color(0xFF067D17), headerName = Color(0xFF871094),
             variable = Color(0xFFC77D00), comment = Color(0xFF8C8C8C), separator = Color(0xFF6A6A6A), fileRef = Color(0xFF00627A),
+            directive = Color(0xFF9E880D),
         )
         val Dark = HighlightPalette(
             method = Color(0xFF6C95EB), url = Color(0xFF6AAB73), headerName = Color(0xFFC77DBB),
             variable = Color(0xFFE0A030), comment = Color(0xFF7A7E85), separator = Color(0xFF9A9DA3), fileRef = Color(0xFF56A8C0),
+            directive = Color(0xFFBBB529),
         )
     }
 }

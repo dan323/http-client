@@ -7,7 +7,7 @@ It depends only on `com.intellij.modules.platform`, so it is meant to work in Co
 ## Features
 
 - `.http` file type with syntax highlighting (methods, URLs, header names, `{{variables}}`, comments,
-  `###` separators, `< file` bodies).
+  `# @name` / `# @assert` and other directives, `###` separators, `< file` bodies).
 - Green run icon in the gutter on each request line.
 - **Run HTTP Request** (editor context menu, or `Ctrl+Alt+R`; see [known limitations](../docs/known-limitations.md)) runs the request at the caret,
   plus any requests it chains on (`{{login.response.body.$.token}}`). **Run All HTTP Requests** (editor context menu, or Find Action) sends every request of the file in order and reports each one; a failing request does not stop the rest, and a file without requests says so. **Show Linked HTTP Response** (editor context menu, or Find Action) shows the latest response recorded for the `<>` link of the request at the caret in the same window, without sending anything; it says so when the request has no link or nothing was recorded yet (unverified by hand in an IDE).

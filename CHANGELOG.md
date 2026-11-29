@@ -5,6 +5,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- IntelliJ plugin and desktop editor: directives before a request line (`# @name login`, `# @assert status == 200`, `// @no-redirect`) are highlighted: the tag in the annotation color (yellow), its value as plain text with `{{variables}}` colored, instead of the whole line in the comment color. The lexer reads them with the parser's own pattern (`HttpLineSyntax.DIRECTIVE`, now shared by the parser, `VariableAnalysis` and the lexer); a `# @...` comment after the request line stays a comment, as the parser ignores it.
+
 ## [0.7.0] - 2026-11-29
 
 Highlights:
