@@ -31,7 +31,6 @@
         <action id="httpclient.RunRequest" class="com.dan323.httpclient.intellij.RunRequestAction"
                 text="Run HTTP Request" description="Run the request at the caret">
             <add-to-group group-id="EditorPopupMenu" anchor="first"/>
-            <keyboard-shortcut keymap="$default" first-keystroke="ctrl alt R"/>
         </action>
         <action id="httpclient.RunAllRequests" class="com.dan323.httpclient.intellij.RunAllRequestsAction"
                 text="Run All HTTP Requests" description="Run every request of the file in order">

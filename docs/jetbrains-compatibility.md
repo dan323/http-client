@@ -81,7 +81,7 @@ cover it (see "Sources and limits"). Status: **Partial** (accepted with limits),
 ## Editor support
 
 Checked by hand on IntelliJ IDEA Ultimate 2026.3, a Community install and the 2026.1 baseline (see
-`intellij-plugin/README.md`); the run shortcut `Ctrl+Alt+R` is not yet tried in a running IDE. Find usages and rename of
+`intellij-plugin/README.md`). Find usages and rename of
 variables do not exist. Do not install the plugin
 next to the bundled JetBrains one (both claim `.http`). See [features.md](features.md#intellij-plugin).
 

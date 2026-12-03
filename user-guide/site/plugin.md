@@ -24,7 +24,7 @@ The plugin needs IDE version 2026.1 or newer. It has been tried by hand on Intel
 
    ![samples/assertions.http in the editor, with the environment dev in the header and a green run icon next to each request]({{ '/assets/plugin/plugin-run-gutter.png' | relative_url }})
 
-3. Or put the caret in a request, right-click and choose **Run HTTP Request**. The shortcut is **Ctrl+Alt+R**.
+3. Or put the caret in a request, right-click and choose **Run HTTP Request**. There is no default shortcut; you can assign one in *Settings > Keymap*.
 4. Before the first run the **HTTP Response** tool window explains these ways to run a request. After a run it opens at the bottom with the status, headers and body. JSON bodies are pretty-printed. If the file has `# @assert` lines, their results are listed too.
 
    ![The HTTP Response tool window after running expected-failure: 200 OK, one assertion passed and one failed]({{ '/assets/plugin/plugin-response.png' | relative_url }})

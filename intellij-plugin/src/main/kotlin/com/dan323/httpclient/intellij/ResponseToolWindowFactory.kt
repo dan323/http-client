@@ -84,7 +84,7 @@ class ResponseToolWindowFactory : ToolWindowFactory, DumbAware {
     }
 }
 
-/** How to run a request. The shortcut is read from the keymap (it follows the user's binding) so it is written only in plugin.xml. */
+/** How to run a request. The plugin sets no default shortcut; one the user assigns is read from the keymap. */
 private fun emptyStateHint(): String {
     val shortcut = KeymapUtil.getFirstKeyboardShortcutText("httpclient.RunRequest")
     val keys = if (shortcut.isEmpty()) "" else ", or press $shortcut"
