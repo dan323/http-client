@@ -80,9 +80,9 @@ cover it (see "Sources and limits"). Status: **Partial** (accepted with limits),
 
 ## Editor support
 
-Checked by hand on IntelliJ IDEA Ultimate 2026.3 (highlighting, run gutter, tool window, environments, chaining; see
-`intellij-plugin/README.md`); a real Community install and the 2026.1 baseline are not verified. Assertion results are
-shown in the tool window but not checked by hand, the run shortcut `Ctrl+Alt+R` is not yet tried in a running IDE, and the variable completion, underlines, go to declaration (T22) and **Show Linked HTTP Response** (T27) are not yet tried in an IDE (find usages and rename do not exist). Do not install the plugin
+Checked by hand on IntelliJ IDEA Ultimate 2026.3, a Community install and the 2026.1 baseline (see
+`intellij-plugin/README.md`); the run shortcut `Ctrl+Alt+R` is not yet tried in a running IDE. Find usages and rename of
+variables do not exist. Do not install the plugin
 next to the bundled JetBrains one (both claim `.http`). See [features.md](features.md#intellij-plugin).
 
 ## Deliberate deviations
@@ -111,5 +111,5 @@ Checked in November 2026.
 
 - **Our side** was checked against [features.md](features.md), [known-limitations.md](known-limitations.md), [PLAN.md](PLAN.md) and the code (`HttpFileParser`, `HttpLineSyntax`, `VariableResolver`, `JsonEnvironmentRepository`, `RedirectFollower`).
 - **The JetBrains side** was summarised from the official pages: [editor](https://www.jetbrains.com/help/idea/http-client-in-product-code-editor.html), [syntax](https://www.jetbrains.com/help/idea/exploring-http-syntax.html), [variables](https://www.jetbrains.com/help/idea/http-client-variables.html), [response handling](https://www.jetbrains.com/help/idea/http-response-handling-examples.html), [reference](https://www.jetbrains.com/help/idea/http-client-reference.html) and [CLI](https://www.jetbrains.com/help/idea/http-client-cli.html).
-- Page fetches return a machine summary, so details can be missed. Not covered: `<@`, `# @use-os-credentials`, `$processEnv`, `$datetime`, `$shared`, auth variables, response references and the dedicated OAuth 2.0 pages. Those rows are marked "unverified" or phrased from what the fetched pages said. The editor behaviour of our plugin was checked by hand only on IntelliJ IDEA Ultimate 2026.3; a real Community install and the 2026.1 baseline are not verified.
+- Page fetches return a machine summary, so details can be missed. Not covered: `<@`, `# @use-os-credentials`, `$processEnv`, `$datetime`, `$shared`, auth variables, response references and the dedicated OAuth 2.0 pages. Those rows are marked "unverified" or phrased from what the fetched pages said. The editor behaviour of our plugin was checked by hand on IntelliJ IDEA Ultimate 2026.3, a Community install and the 2026.1 baseline.
 - JetBrains changes the product often; re-check a row before moving files between tools.
