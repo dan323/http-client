@@ -15,7 +15,7 @@ Adds `.http` files to IntelliJ IDEA (Community or Ultimate) and other IntelliJ-b
 3. Restart the IDE.
 4. **IntelliJ IDEA Ultimate only:** also disable its bundled **HTTP Client** plugin (**Settings > Plugins > Installed**). Both plugins claim `.http` files, so keep only one.
 
-The plugin needs IDE version 2026.1 or newer. It has been tried by hand on IntelliJ IDEA Ultimate 2026.3. The pictures on this page were taken with IntelliJ IDEA Ultimate 2026.1.5.
+The plugin needs IDE version 2026.1 or newer. It has been tried by hand on IntelliJ IDEA Ultimate 2026.3, a Community edition and version 2026.1. The pictures on this page were taken with IntelliJ IDEA Ultimate 2026.1.5.
 
 ## 2. Run a request
 
@@ -51,7 +51,7 @@ While a request runs, press **Cancel** in the **HTTP Response** tool window (or 
 
 ## 6. Editor help and linked responses
 
-Problems are underlined while you type: an undefined variable, a bad request reference or a line that does not parse. Typing {% raw %}`{{`{% endraw %} offers the variables you can use there, and Ctrl+click on a variable or a request name goes to where it is defined. The underlines follow the environment you picked. For a request with a `<> file` line, right-click inside it and choose **Show Linked HTTP Response** to see the latest response recorded for it without sending the request. These editor features have not been tried by hand in an IDE yet.
+Problems are underlined while you type: an undefined variable, a bad request reference or a line that does not parse. Typing {% raw %}`{{`{% endraw %} offers the variables you can use there, and Ctrl+click on a variable or a request name goes to where it is defined. The underlines follow the environment you picked. For a request with a `<> file` line, right-click inside it and choose **Show Linked HTTP Response** to see the latest response recorded for it without sending the request.
 
 ## More
 

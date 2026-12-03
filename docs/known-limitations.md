@@ -8,6 +8,7 @@ Related: [competitive-gaps.md](competitive-gaps.md) (what to add), [PLAN.md](PLA
 
 - **File confinement can be raced.** Someone with write access inside an allowed folder can swap a parent directory for a symlink between the check and the read.
 - **Public Suffix List is a snapshot.** Cookie `Domain` checks use the list bundled in `core` (2026-11-06); suffixes added later are not recognised until the file is refreshed (procedure in [design-notes.md](design-notes.md#cookie-jar)).
+- Multipart bodies are built in memory, file parts included: a very large upload is read completely before it is sent. `<@ path` file parts (variables inside the file) are not supported.
 
 ## CLI
 
@@ -15,17 +16,14 @@ Related: [competitive-gaps.md](competitive-gaps.md) (what to add), [PLAN.md](PLA
 
 ## Front ends
 
-- **Plugin:** the VFS listener (forget on delete/move), the gutter icon, and the tool window have no automated tests (they need an IDE). The plugin was checked by hand on IntelliJ IDEA Ultimate 2026.3 (T21; the recorded checks cover the gutter icon, the tool window and the reset on edit, not delete/move); a real Community install and the 2026.1 baseline were not.
+- **Plugin:** the VFS listener (forget on delete/move), the gutter icon, and the tool window have no automated tests (they need an IDE). The plugin was checked by hand on IntelliJ IDEA Ultimate 2026.3 and later in a Community install and on the 2026.1 baseline (T21; the recorded checks cover the gutter icon, the tool window and the reset on edit, not delete/move).
 - **Plugin, run shortcut (not yet tried in an IDE):** the default shortcut of *Run HTTP Request* is `Ctrl+Alt+R`, chosen because no editor action uses it in the default keymap (checked in the IntelliJ IDEA 2024.3 keymap file only). Other plugins or a custom keymap can still conflict: the gutter run icon and the editor context menu always work, and the shortcut can be changed in *Settings > Keymap*.
 - **Desktop installers:** the installers are unsigned (the macOS DMG and Linux DEB were installed and run by hand on 0.6.0).
-- **Plugin:** the assertion results in the "HTTP Response" tool window, the editor intelligence (underlines, completion, go to declaration; T22) and **Show Linked HTTP Response** (T27) are implemented and tested without an IDE (completion also in a light-fixture test), but have not been checked by hand in an IDE.
 
 ## Mock server (test fixture, low priority)
 
 - It binds in the constructor instead of `start()`, and a non-numeric port argument silently falls back to 8080.
 - Not looked at again: bad percent-escape handling, the default single-threaded executor with an unbounded body read, and repeated query keys as lists.
-
-- Multipart bodies are built in memory, file parts included: a very large upload is read completely before it is sent. `<@ path` file parts (variables inside the file) are not supported.
 
 ## Deliberate deviations from the JetBrains HTTP Client
 
