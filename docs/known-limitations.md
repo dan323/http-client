@@ -8,7 +8,8 @@ Related: [competitive-gaps.md](competitive-gaps.md) (what to add), [PLAN.md](PLA
 
 - **File confinement can be raced.** Someone with write access inside an allowed folder can swap a parent directory for a symlink between the check and the read.
 - **Public Suffix List is a snapshot.** Cookie `Domain` checks use the list bundled in `core` (2026-11-06); suffixes added later are not recognised until the file is refreshed (procedure in [design-notes.md](design-notes.md#cookie-jar)).
-- Multipart bodies are built in memory, file parts included: a very large upload is read completely before it is sent. `<@ path` file parts (variables inside the file) are not supported.
+- Multipart bodies are built in memory, file parts included: a very large upload is read completely before it is sent.
+- **Variables inside files are not supported.** `<@ path` sends a file without `{{` unchanged and fails the request when the file holds `{{`; `< path` sends any file unchanged.
 
 ## CLI
 

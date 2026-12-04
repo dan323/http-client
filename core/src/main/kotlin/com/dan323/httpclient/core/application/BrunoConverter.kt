@@ -71,7 +71,7 @@ object BrunoConverter {
         val own = file.block("headers")?.entries().orEmpty().filter { it.enabled }.singleLine("header", warnings).map { Header(it.key, fix(it.value)) }
         val headers = (inherited.headers.filter { h -> own.none { it.name.equals(h.name, ignoreCase = true) } } + own).toMutableList()
         val declared = headers.toList()
-        val body = body(settings["body"], file, headers, warnings, rootPrefix).takeUnless { splitsRequest(it, warnings) }
+        val body = body(settings["body"], file, headers, warnings, rootPrefix).takeUnless { readsDifferently(it, warnings) }
         // a dropped body must not leave the Content-Type that was added for it
         if (body == null) { headers.clear(); headers.addAll(declared) }
         if (settings["auth"] == "inherit") {
@@ -195,16 +195,22 @@ object BrunoConverter {
         }
     }
 
-    /** A body line starting with `###` would split the request when the `.http` file is read, so such a body is left out with a warning. */
-    private fun splitsRequest(body: Body?, warnings: MutableList<String>): Boolean {
+    /**
+     * Body text that the `.http` file would read as something else is left out with a warning: a line starting with `###`
+     * would split the request, and text that is one `< path` / `<@ path` line would send that file, which a collection
+     * must not choose by writing it as text (only `@file(...)` names a file).
+     */
+    private fun readsDifferently(body: Body?, warnings: MutableList<String>): Boolean {
         val texts = when (body) {
             is Body.Text -> listOf(body.content)
             is Body.Multipart -> body.parts.mapNotNull { (it.content as? PartContent.Text)?.content }
             else -> emptyList()
         }
-        val bad = texts.any { t -> t.lineSequence().any { it.startsWith("###") } }
-        if (bad) warnings += "the body has a line starting with ### , which a .http file reads as the start of the next request; the body is not converted"
-        return bad
+        val splits = texts.any { t -> t.lineSequence().any { it.startsWith("###") } }
+        if (splits) warnings += "the body has a line starting with ### , which a .http file reads as the start of the next request; the body is not converted"
+        val file = texts.any { t -> t.lines().singleOrNull { it.isNotBlank() }?.let { HttpLineSyntax.isFileReference(it.trim()) } == true }
+        if (file) warnings += "the body has a text that is only a '< path' line, which a .http file reads as a file to send; the body is not converted"
+        return splits || file
     }
 
     private fun text(file: BruFile, block: String, type: String, ensureType: (String) -> Unit, warnings: MutableList<String>): Body? {

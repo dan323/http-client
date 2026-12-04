@@ -368,6 +368,29 @@ class BrunoConverterTest {
         assertTrue("collection root" in r.warnings.single())
     }
 
+    @Test fun textThatWouldBeReadAsAFileIsLeftOutWithAWarning() {
+        for (marker in listOf("<", "<@")) {
+            val bodies = listOf(
+                "text" to "body:text {\n  $marker ./secret.txt\n}\n",
+                "multipartForm" to "body:multipart-form {\n  ok: x\n  a: $marker ./secret.txt\n}\n",
+            )
+            for ((kind, block) in bodies) {
+                val r = BrunoConverter.request("post {\n  url: http://h\n  body: $kind\n}\n\n$block", "f")
+                assertNull(r.template.body, "$kind $marker")
+                assertTrue(r.template.headers.isEmpty(), "no Content-Type without a body")
+                assertTrue(r.warnings.any { "file to send" in it })
+            }
+        }
+    }
+
+    @Test fun textThatOnlyLooksLikeAFileLineIsKept() {
+        for (content in listOf("<html>", "a\n  < ./x")) {
+            val r = BrunoConverter.request("post {\n  url: http://h\n  body: text\n}\n\nbody:text {\n  $content\n}\n", "f")
+            assertTrue(r.template.body is Body.Text, content)
+            assertTrue(r.warnings.isEmpty())
+        }
+    }
+
     @Test fun aBodyLineStartingWithHashesIsLeftOutWithAWarning() {
         val r = convert("""
             post {

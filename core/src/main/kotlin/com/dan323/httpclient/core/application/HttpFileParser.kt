@@ -168,8 +168,7 @@ class HttpFileParser : ParseHttpFile {
             bodyLines.isEmpty() -> null
             bodyLines.size == 1 && HttpLineSyntax.isFileReference(bodyLines.first().trim()) ->
                 bodyLines.first().trim().let { t ->
-                    if (t.startsWith("<@")) warnings += "Line ${lineNo(from)}: '<@' file is sent as-is; variables inside it are not substituted"
-                    Body.FromFile(t.removePrefix("<").removePrefix("@").trim())
+                    Body.FromFile(HttpLineSyntax.filePath(t), HttpLineSyntax.asksForVariables(t))
                 }
             else -> multipartBody(headers, bodyLines, lineNo(from), requestLineNo, warnings) ?: Body.Text(bodyLines.joinToString("\n"))
         }

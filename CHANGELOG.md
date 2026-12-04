@@ -5,6 +5,15 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- `<@ path` no longer sends something other than what it asks for. Variables inside files are still not supported, so a file that holds `{{` now fails the request (nothing is sent) instead of going out with the references unresolved; use `< path` to send it unchanged. A file without `{{` is sent as before, without the warning.
+- `<@ path` as a multipart part now sends the file. Before, the line `<@ path` itself was sent as the part's text.
+
+### Fixed
+
+- `convert-bruno`: a text body or multipart text field that is only a `< path` line was written as it is, so the converted request sent that local file (a collection could name one, such as `http-client.private.env.json`). Such a body is now left out with a warning, `<@ path` included.
+
 ## [0.8.0] - 2026-12-04
 
 Highlights:

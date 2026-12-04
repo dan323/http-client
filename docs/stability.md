@@ -19,7 +19,7 @@
 
 - Everything in [features](features.md) that the JetBrains HTTP Client also supports keeps working as it does today ([differences](jetbrains-compatibility.md)).
 - This client's own extensions keep their syntax: `# @assert` lines, `$shared` environment variables, the `QUERY` method, request chaining with `{{name.response...}}`, the settings listed in [features](features.md#request-settings).
-- Unsupported things stay unsupported with a warning (for example `> {% ... %}` response handlers), not silently different.
+- Unsupported things are not silently different: they are skipped with a warning (for example `> {% ... %}` response handlers) or fail (a `<@` file that holds `{{`). Supporting one later, so that a failing request starts to work, is not a breaking change.
 - Environment files: `http-client.env.json` and `http-client.private.env.json`, including the `$shared` entry.
 
 ### MCP server (`httpc-mcp`)

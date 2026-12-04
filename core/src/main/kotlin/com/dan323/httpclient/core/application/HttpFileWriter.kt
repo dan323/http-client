@@ -6,6 +6,8 @@ import com.dan323.httpclient.core.domain.RequestTemplate
 
 /** Writes [RequestTemplate]s as the text of a `.http` file (what [HttpFileParser] reads back). Used by the Bruno conversion. */
 object HttpFileWriter {
+    private fun marker(variables: Boolean) = if (variables) "<@ " else "< "
+
     /** [header] lines (without `#`) go at the top as comments; requests are separated by `###`. */
     fun write(requests: List<RequestTemplate>, header: List<String> = emptyList()): String = buildString {
         header.forEach { append("# ").append(it).append('\n') }
@@ -21,7 +23,7 @@ object HttpFileWriter {
             when (val body = r.body) {
                 null -> {}
                 is Body.Text -> append('\n').append(body.content).append('\n')
-                is Body.FromFile -> append("\n< ").append(body.path).append('\n')
+                is Body.FromFile -> append('\n').append(marker(body.variables)).append(body.path).append('\n')
                 is Body.Multipart -> {
                     append('\n')
                     body.parts.forEach { part ->
@@ -30,7 +32,7 @@ object HttpFileWriter {
                         append('\n')
                         when (val c = part.content) {
                             is PartContent.Text -> append(c.content).append('\n')
-                            is PartContent.File -> append("< ").append(c.path).append('\n')
+                            is PartContent.File -> append(marker(c.variables)).append(c.path).append('\n')
                         }
                     }
                     append("--").append(body.boundary).append("--\n")
