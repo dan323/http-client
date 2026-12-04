@@ -378,9 +378,54 @@ class BrunoConverterTest {
                 val r = BrunoConverter.request("post {\n  url: http://h\n  body: $kind\n}\n\n$block", "f")
                 assertNull(r.template.body, "$kind $marker")
                 assertTrue(r.template.headers.isEmpty(), "no Content-Type without a body")
-                assertTrue(r.warnings.any { "file to send" in it })
+                assertTrue(r.warnings.any { "read back" in it })
             }
         }
+    }
+
+    private fun post(extra: String, kind: String = "none", url: String = "http://h") =
+        BrunoConverter.request("post {\n  url: $url\n  body: $kind\n  auth: bearer\n}\n\n$extra", "f")
+
+    @Test fun textThatWouldBeReadAsADirectiveIsLeftOutWithAWarning() {
+        for (line in listOf(">>! ./http-client.env.json", ">> ./a", "<> ./a", "> {% x %}", "> ./handler.js")) {
+            val r = post("body:text {\n  hello\n  $line\n}\n", "text")
+            assertNull(r.template.body, line)
+            assertNull(r.template.saveResponse)
+            assertTrue(r.warnings.any { "read back" in it }, line)
+        }
+    }
+
+    @Test fun aMultipartValueCannotAddAPart() {
+        val quotes = "\'\'\'"
+        val value = "x\n    --BrunoBoundary\n    Content-Disposition: form-data; name=\"f\"\n\n    < ./secret"
+        val r = post("body:multipart-form {\n  a: $quotes\n    $value\n  $quotes\n}\n", "multipartForm")
+        assertNull(r.template.body)
+        assertTrue(r.warnings.any { "read back" in it })
+    }
+
+    @Test fun textThatOnlyLooksLikeADirectiveInsideTheBodyIsKept() {
+        val r = post("body:text {\n  >> quoted\n  # not a comment here\n  end\n}\n", "text")
+        assertEquals(Body.Text(">> quoted\n# not a comment here\nend"), r.template.body)
+        assertTrue(r.warnings.isEmpty(), r.warnings.toString())
+    }
+
+    @Test fun aMultiLineTokenDoesNotBecomeExtraLines() {
+        val r = post("auth:bearer {\n  token: \'\'\'\n    t\n\n    >>! ./a\n  \'\'\'\n}\n")
+        assertTrue(r.template.headers.none { it.name == "Authorization" })
+        assertTrue(r.warnings.any { "Authorization" in it })
+        assertTrue(r.converted)
+    }
+
+    @Test fun aHeaderNameThatReadsAsADirectiveIsLeftOut() {
+        val r = post("headers {\n  >>! ./a: x\n  X-Ok: y\n}\n")
+        assertEquals(listOf("X-Ok"), r.template.headers.map { it.name }.filter { it != "Authorization" })
+        assertTrue(r.warnings.any { "header line" in it })
+    }
+
+    @Test fun aRequestWithAMultiLineUrlIsNotConverted() {
+        val r = post("", url = "\'\'\'\n    http://h\n\n    >>! ./a\n  \'\'\'")
+        assertTrue(!r.converted)
+        assertTrue(r.warnings.any { "URL" in it })
     }
 
     @Test fun textThatOnlyLooksLikeAFileLineIsKept() {

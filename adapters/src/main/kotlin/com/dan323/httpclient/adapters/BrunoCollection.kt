@@ -105,7 +105,7 @@ object BrunoCollections {
                             val depth = if (relative.isEmpty()) 0 else relative.count { it == '/' } + 1
                             val converted = BrunoConverter.request(text, name.removeSuffix(".bru"), "../".repeat(depth), inherited)
                             warnings += converted.warnings.map { "$shown: $it" }
-                            requests += converted
+                            if (converted.converted) requests += converted
                         }
                     }
                 }
