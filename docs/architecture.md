@@ -27,22 +27,11 @@ flowchart TD
     plugin --> vm
     adapters --> core
     vm --> core
-
-    mock[mock-server]
-    cli -. tests .-> mock
-    desktop -. tests .-> mock
-
-    guide["user-guide (build only)"]
-    guide --> core
-    guide --> adapters
-    guide --> cli
-    guide --> desktop
-    guide --> mock
 ```
 
 - `core` depends on no other module. It declares the ports (`core/port`), and `adapters` implements the outgoing ones.
 - Front ends get a `RequestSession` from `SessionFactory` in `adapters`; they do not wire executors or readers themselves.
-- `quality-reports` is left out of the diagram: it only collects the test and coverage reports of the other modules.
+- Left out of the diagram: `mock-server` (a test fixture) and the build-only `user-guide` and `quality-reports`.
 
 ## Modules
 
