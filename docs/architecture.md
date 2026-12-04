@@ -31,7 +31,7 @@ flowchart TD
 
 - `core` depends on no other module. It declares the ports (`core/port`), and `adapters` implements the outgoing ones.
 - Front ends get a `RequestSession` from `SessionFactory` in `adapters`; they do not wire executors or readers themselves.
-- Left out of the diagram: `mock-server` (a test fixture) and the build-only `user-guide` and `quality-reports`.
+- The diagram shows production dependencies only. Left out: `mock-server`, a test fixture that `cli` and `desktop` use in their tests, and the build-only `user-guide` and `quality-reports`.
 
 ## Modules
 
