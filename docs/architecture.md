@@ -1,6 +1,50 @@
 # Architecture and modules
 
-The project is hexagonal: dependencies point inward only (the rules are in [AGENTS.md](../AGENTS.md)). The modules:
+The project is hexagonal: dependencies point inward only (the rules are in [AGENTS.md](../AGENTS.md)).
+
+## How the modules connect
+
+An arrow means "depends on" (a Gradle project dependency).
+
+```mermaid
+flowchart TD
+    subgraph frontends [Front ends]
+        cli
+        desktop
+        plugin[intellij-plugin]
+        mcp[mcp-server]
+    end
+
+    vm[view-model]
+    adapters
+    core
+
+    cli --> adapters
+    mcp --> adapters
+    desktop --> adapters
+    desktop --> vm
+    plugin --> adapters
+    plugin --> vm
+    adapters --> core
+    vm --> core
+
+    mock[mock-server]
+    cli -. tests .-> mock
+    desktop -. tests .-> mock
+
+    guide["user-guide (build only)"]
+    guide --> core
+    guide --> adapters
+    guide --> cli
+    guide --> desktop
+    guide --> mock
+```
+
+- `core` depends on no other module. It declares the ports (`core/port`), and `adapters` implements the outgoing ones.
+- Front ends get a `RequestSession` from `SessionFactory` in `adapters`; they do not wire executors or readers themselves.
+- `quality-reports` is left out of the diagram: it only collects the test and coverage reports of the other modules.
+
+## Modules
 
 - `core/` — domain, application services (`HttpFileParser`, `VariableResolver`, `RequestRunner`) and ports. No third-party dependencies.
 - `adapters/` — driven adapters: `JdkHttpExecutor`, `LocalFileReader`, `JsonEnvironmentRepository` (`http-client.env.json` + `.private.env.json`) and `JsonEnvironmentFileStore` (edits those files without losing what it does not show) with `UpwardEnvironmentLocator` (nearest env file, searching upward), `FileAccessPolicy` (confines `< path` bodies), report writers (`AtomicReportWriter`, `JUnitXmlReport`, `JsonRunReport`), `FileHistoryStore` (run history in `.http-history/`; raw responses, keep out of version control), `SessionFactory` (the composition root: assembles and closes executor, runner and session), `SystemEnvironmentVariables` (`{{$env.NAME}}`, opt-in allowlist; see [docs/features.md](features.md)).
