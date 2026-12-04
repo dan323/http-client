@@ -61,8 +61,6 @@ Each remaining task is listed once even when it serves several features. Size: S
 
 | Feature | Open tasks               |
 |---------|--------------------------|
-| F18     | T21                      |
-| F19     | T21, T23                 |
 | F20     | T25 (T21, T24 done)      |
 | F22     | T34 (T32, T33 done)      |
 | F23     | T35                      |
