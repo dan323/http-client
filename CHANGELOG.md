@@ -13,6 +13,10 @@ All notable changes to this project are documented here. The format follows
 
 - IntelliJ plugin and desktop editor: directives before a request line (`# @name login`, `# @assert status == 200`, `// @no-redirect`) are highlighted: the tag in the annotation color (yellow), its value as plain text with `{{variables}}` colored, instead of the whole line in the comment color. The lexer reads them with the parser's own pattern (`HttpLineSyntax.DIRECTIVE`, now shared by the parser, `VariableAnalysis` and the lexer); a `# @...` comment after the request line stays a comment, as the parser ignores it.
 
+### Removed
+
+- IntelliJ plugin: **Run HTTP Request** no longer has a default shortcut. `Ctrl+Alt+R` did not run the request on macOS, where the IDE's keymap gives the same keys to its own actions. Use the gutter icon or the editor context menu; if you used the shortcut, assign it again in *Settings > Keymap*.
+
 ## [0.7.0] - 2026-11-29
 
 Highlights:

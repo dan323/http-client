@@ -49,7 +49,7 @@ These are what Bruno / Postman users will ask for. Each needs a decision, not a 
 
 ## 4. Suggested order
 
-1. T21 (rest): try the `Ctrl+Alt+R` run shortcut in a running IDE (the rest of the plugin check is done).
+1. T21: done (the plugin check by hand).
 2. Robustness quick-wins: G1-G8 are done.
 3. Planned feature-work from PLAN.md: Bruno import (T35), the MCP server (T34), the language server and VS Code (T36, T37) and the guide tasks (T28-T31).
 4. Publishing to external channels (Marketplace, Homebrew, Scoop, winget; see the follow-ups in [getting-started.md](getting-started.md)), T25 and the import decision. In-repo distribution (G9: release workflow, CLI distribution, getting-started page, examples) is done.
