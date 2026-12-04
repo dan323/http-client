@@ -5,6 +5,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-04
+
+Highlights:
+
+- **User guide links:** a **Help** button in the desktop app, **Help** links in the plugin and a `Guide:` line in the `httpc` usage.
+- **Highlighting:** `# @name`, `# @assert` and the other directives stand out in the plugin and desktop editors.
+- **IntelliJ plugin:** **Run HTTP Request** has no default shortcut any more; if you used `Ctrl+Alt+R`, assign it again in *Settings > Keymap*.
+
 ### Added
 
 - Links to the user guide from each interface (T31): a **Help** button in the desktop app (it shows the address when no browser can be opened), a **Help** link in the plugin's **HTTP Response** tool window and in the environment header, and a `Guide:` line at the end of the `httpc` and `httpc convert-bruno` usage (printed for options that cannot be read and for `--help`). Each opens the guide page for that interface; the address is one constant per front end (`GUIDE_URL`).
