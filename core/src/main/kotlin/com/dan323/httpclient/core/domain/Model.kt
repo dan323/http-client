@@ -4,8 +4,11 @@ data class Header(val name: String, val value: String)
 
 sealed interface Body {
     data class Text(val content: String) : Body
-    /** Body loaded from a file, written `< ./path` in a .http file. */
-    data class FromFile(val path: String) : Body
+    /**
+     * Body loaded from a file, written `< ./path` in a .http file, or `<@ ./path` ([variables] true): the form that asks
+     * for variables inside the file, which are not supported, so such a file is refused when it holds `{{`.
+     */
+    data class FromFile(val path: String, val variables: Boolean = false) : Body
     /** A `multipart/...` body split into [parts]; [boundary] is literal text from the `Content-Type` header. */
     data class Multipart(val boundary: String, val parts: List<Part>) : Body
 }
@@ -13,10 +16,11 @@ sealed interface Body {
 /** One part of a [Body.Multipart]: its own [headers] (including `Content-Disposition`) and its [content]. */
 data class Part(val headers: List<Header>, val content: PartContent)
 
-/** What a [Part] carries: text (may hold `{{variables}}`) or a file written `< ./path`. */
+/** What a [Part] carries: text (may hold `{{variables}}`) or a file written `< ./path` or `<@ ./path`. */
 sealed interface PartContent {
     data class Text(val content: String) : PartContent
-    data class File(val path: String) : PartContent
+    /** [variables] as in [Body.FromFile]. */
+    data class File(val path: String, val variables: Boolean = false) : PartContent
 }
 
 /** A request as written in a .http file; may still contain `{{variables}}`. */

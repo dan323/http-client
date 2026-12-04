@@ -87,7 +87,13 @@ object HttpLineSyntax {
     }
 
     /** `< path` or `<@ path` (with a space) is a file reference; `<html>` is body text. */
-    fun isFileReference(trimmed: String) = trimmed.startsWith("< ") || trimmed.startsWith("<@ ")
+    fun isFileReference(trimmed: String) = trimmed.startsWith("< ") || asksForVariables(trimmed)
+
+    /** The `<@ path` form of a file reference. */
+    fun asksForVariables(trimmed: String) = trimmed.startsWith("<@ ")
+
+    /** The path of a file reference (see [isFileReference]). */
+    fun filePath(trimmed: String) = trimmed.removePrefix("<").removePrefix("@").trim()
 
     /** Query continuation line (`?a=1`, `&b=2`) that extends the request URL. */
     fun isQueryContinuation(trimmed: String) = trimmed.startsWith("?") || trimmed.startsWith("&")

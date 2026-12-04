@@ -31,7 +31,7 @@ internal object MultipartParser {
         var current: MutableList<IndexedValue<String>>? = null
         var closed = false
         var start = 0
-        fun finish(chunk: List<IndexedValue<String>>) { parts += toPart(chunk, lineNo(start), ::lineNo, warnings) }
+        fun finish(chunk: List<IndexedValue<String>>) { parts += toPart(chunk, lineNo(start), ::lineNo) }
 
         for ((k, line) in lines.withIndex()) {
             val t = line.trimEnd()
@@ -46,7 +46,7 @@ internal object MultipartParser {
         return Body.Multipart(boundary, parts)
     }
 
-    private fun toPart(chunk: List<IndexedValue<String>>, delimiterLine: Int, lineNo: (Int) -> Int, warnings: MutableList<String>): Part {
+    private fun toPart(chunk: List<IndexedValue<String>>, delimiterLine: Int, lineNo: (Int) -> Int): Part {
         val blank = chunk.indexOfFirst { it.value.isBlank() }
         val headerLines = if (blank < 0) chunk else chunk.subList(0, blank)
         val content = if (blank < 0) emptyList() else chunk.subList(blank + 1, chunk.size)
@@ -60,14 +60,10 @@ internal object MultipartParser {
         }
         val single = content.dropLastWhile { it.value.isBlank() }.singleOrNull()
         val text = single?.value?.trim()
-        val body = when {
-            text != null && text.startsWith("< ") -> PartContent.File(text.removePrefix("<").trim())
-            else -> {
-                if (text != null && text.startsWith("<@ ")) {
-                    warnings += "Line ${lineNo(single.index)}: '<@' file parts are not supported; the line is sent as text (use '< path')"
-                }
-                PartContent.Text(content.joinToString("\n") { it.value })
-            }
+        val body = if (text != null && HttpLineSyntax.isFileReference(text)) {
+            PartContent.File(HttpLineSyntax.filePath(text), HttpLineSyntax.asksForVariables(text))
+        } else {
+            PartContent.Text(content.joinToString("\n") { it.value })
         }
         return Part(headers, body)
     }

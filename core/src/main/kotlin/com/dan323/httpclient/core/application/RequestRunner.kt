@@ -43,6 +43,21 @@ class RequestRunner(
     ): HttpRequest =
         build(t, { onSubstitute("Authorization", it) }) { VariableResolver.resolve(it, env, extra, dynamic, t.fileVariables, onSubstitute) }
 
+    /**
+     * The bytes of a referenced file, sent unchanged. For `<@` ([variables]) a file holding `{{` is refused rather than
+     * sent with its references unresolved. The message names the path as [written], never a substituted value.
+     */
+    private fun file(path: String, written: String, variables: Boolean): ByteArray {
+        val bytes = files.read(path)
+        if (variables && holdsReference(bytes)) throw UnsupportedFileVariablesException(written)
+        return bytes
+    }
+
+    private fun holdsReference(bytes: ByteArray): Boolean {
+        val brace = '{'.code.toByte()
+        return (1 until bytes.size).any { bytes[it - 1] == brace && bytes[it] == brace }
+    }
+
     private fun build(t: RequestTemplate, secret: (String) -> Unit, text: (String) -> String): HttpRequest = HttpRequest(
         method = t.method,
         url = text(t.url),
@@ -53,7 +68,7 @@ class RequestRunner(
         body = when (val b = t.body) {
             null -> null
             is Body.Text -> text(b.content).toByteArray()
-            is Body.FromFile -> files.read(text(b.path))
+            is Body.FromFile -> file(text(b.path), b.path, b.variables)
             is Body.Multipart -> MultipartEncoder.encode(
                 b.boundary,
                 b.parts.map { part ->
@@ -61,7 +76,7 @@ class RequestRunner(
                         part.headers.map { Header(it.name, text(it.value)) },
                         when (val c = part.content) {
                             is PartContent.Text -> text(c.content).toByteArray()
-                            is PartContent.File -> files.read(text(c.path))
+                            is PartContent.File -> file(text(c.path), c.path, c.variables)
                         },
                     )
                 },
@@ -76,3 +91,8 @@ class RequestRunner(
             if (max == null) o else o.copy(timeoutMillis = o.timeoutMillis?.coerceAtMost(max) ?: max)
         }
 }
+
+/** A `<@ path` file holds `{{`: substituting variables inside files is not supported. */
+class UnsupportedFileVariablesException(path: String) : RuntimeException(
+    "'<@ $path': the file contains '{{' and variables inside files are not supported; use '< $path' to send it unchanged",
+)

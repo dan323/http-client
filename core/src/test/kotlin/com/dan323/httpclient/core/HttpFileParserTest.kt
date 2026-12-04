@@ -312,9 +312,9 @@ class HttpFileParserTest {
     }
 
     @Test
-    fun `substituting file reference is a file body with a warning`() {
+    fun `an at-sign file reference is a file body that asks for variables`() {
         val f = parser.parse("POST http://x\n\n<@ ./f.json\n")
-        assertEquals(com.dan323.httpclient.core.domain.Body.FromFile("./f.json"), f.requests.single().body)
-        assertEquals(true, f.warnings.any { "<@" in it })
+        assertEquals(com.dan323.httpclient.core.domain.Body.FromFile("./f.json", variables = true), f.requests.single().body)
+        assertEquals(emptyList<String>(), f.warnings)
     }
 }

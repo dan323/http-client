@@ -5,6 +5,11 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- `<@ path` no longer sends something other than what it asks for. Variables inside files are still not supported, so a file that holds `{{` now fails the request (nothing is sent) instead of going out with the references unresolved; use `< path` to send it unchanged. A file without `{{` is sent as before, without the warning.
+- `<@ path` as a multipart part now sends the file. Before, the line `<@ path` itself was sent as the part's text.
+
 ## [0.8.0] - 2026-12-04
 
 Highlights:

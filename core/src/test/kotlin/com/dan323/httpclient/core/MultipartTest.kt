@@ -2,6 +2,8 @@ package com.dan323.httpclient.core
 
 import com.dan323.httpclient.core.application.EncodedPart
 import com.dan323.httpclient.core.application.HttpFileParser
+import com.dan323.httpclient.core.application.HttpFileWriter
+import com.dan323.httpclient.core.application.UnsupportedFileVariablesException
 import com.dan323.httpclient.core.application.HttpParseException
 import com.dan323.httpclient.core.application.MultipartEncoder
 import com.dan323.httpclient.core.application.RequestRunner
@@ -121,10 +123,46 @@ class MultipartTest {
         assertEquals(PartContent.Text(""), body.parts.single().content)
     }
 
-    @Test fun `an at-sign file line in a part warns and is sent as text`() {
-        val file = parser.parse(request("--B\nContent-Disposition: form-data; name=\"f\"\n\n<@ ./a.json\n--B--"))
-        assertEquals(PartContent.Text("<@ ./a.json"), (file.requests.single().body as Body.Multipart).parts.single().content)
-        assertTrue(file.warnings.single().startsWith("Line 7:"))
+    private val atPart = "--B\nContent-Disposition: form-data; name=\"f\"\n\n<@ ./a.json\n--B--"
+
+    @Test fun `an at-sign file line in a part is a file part`() {
+        val file = parser.parse(request(atPart))
+        assertEquals(PartContent.File("./a.json", variables = true), (file.requests.single().body as Body.Multipart).parts.single().content)
+        assertEquals(emptyList(), file.warnings)
+    }
+
+    @Test fun `an at-sign file without references is sent unchanged, as a whole body and as a part`() {
+        for (text in listOf(request("<@ ./a.json"), request(atPart))) {
+            val sent = mutableListOf<HttpRequest>()
+            runner(sent) { "{\"a\":{\"b\":1}} { {x}".toByteArray() }.run(parser.parse(text).requests.single(), emptyMap())
+            assertTrue("{\"a\":{\"b\":1}} { {x}" in sent.single().body!!.decodeToString())
+        }
+    }
+
+    @Test fun `an at-sign file with a reference is refused and nothing is sent`() {
+        for (text in listOf(request("<@ ./{{dir}}/a.json"), request(atPart.replace("./a.json", "./{{dir}}/a.json")))) {
+            val sent = mutableListOf<HttpRequest>()
+            val template = parser.parse(text).requests.single()
+            val e = assertFailsWith<UnsupportedFileVariablesException> {
+                runner(sent) { "id={{id}}".toByteArray() }.run(template, mapOf("dir" to "hidden", "id" to "1"))
+            }
+            assertTrue(sent.isEmpty())
+            assertTrue("'< ./{{dir}}/a.json'" in e.message!!)
+            assertTrue("hidden" !in e.message!!)
+        }
+    }
+
+    @Test fun `a plain file reference sends braces unchanged`() {
+        val sent = mutableListOf<HttpRequest>()
+        runner(sent) { "{{id}}".toByteArray() }.run(parser.parse(request("< ./a.json")).requests.single(), emptyMap())
+        assertEquals("{{id}}", sent.single().body!!.decodeToString())
+    }
+
+    @Test fun `the writer keeps the at-sign form`() {
+        for (text in listOf(request("<@ ./a.json"), request(atPart), request("< ./a.json"))) {
+            val parsed = parser.parse(text).requests
+            assertEquals(parsed.single().body, parser.parse(HttpFileWriter.write(parsed)).requests.single().body)
+        }
     }
 
     @Test fun `a whole-body file reference with a multipart type stays a file body`() {
