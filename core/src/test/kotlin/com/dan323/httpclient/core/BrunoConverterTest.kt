@@ -422,6 +422,14 @@ class BrunoConverterTest {
         assertTrue(r.warnings.any { "header line" in it })
     }
 
+    @Test fun aHeaderNameThatReadsAsPartOfTheUrlIsLeftOut() {
+        for (name in listOf("&X-Trace", "?x")) {
+            val r = post("headers {\n  $name: yes\n}\n")
+            assertEquals(listOf("Authorization"), r.template.headers.map { it.name }, name)
+            assertTrue(r.warnings.any { "header line" in it }, name)
+        }
+    }
+
     @Test fun aRequestWithAMultiLineUrlIsNotConverted() {
         val r = post("", url = "\'\'\'\n    http://h\n\n    >>! ./a\n  \'\'\'")
         assertTrue(!r.converted)

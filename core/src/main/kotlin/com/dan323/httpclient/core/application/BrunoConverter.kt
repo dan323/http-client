@@ -88,35 +88,42 @@ object BrunoConverter {
         val ownVariables = file.block("vars:pre-request")?.entries().orEmpty().filter { it.enabled }.singleLine("variable", warnings).associate { it.key to fix(it.value) }
 
         val assertions = assertions(file.block("assert"), warnings)
-        for (block in file.blocks) {
-            if (block.name in quiet || block.name in methods) continue
-            warnings += when {
-                block.name.startsWith("script:") || block.name == "tests" -> "block '${block.name}' (JavaScript) is not converted"
-                block.name == "vars:pre-request" -> continue
-                block.name.startsWith("vars:") -> "block '${block.name}' is not converted (set the variables in the environment or as file variables)"
-                block.name.startsWith("auth:") -> "authentication '${block.name}' is not converted"
-                block.name.startsWith("body:") -> "body '${block.name}' is not converted"
-                else -> "block '${block.name}' is not converted"
-            }
-        }
+        reportOtherBlocks(file, warnings)
         val template = RequestTemplate(
             name = name.trim().replace(Regex("\\s+"), "-"),
             method = methodBlock.name.uppercase(),
             url = url,
-            headers = headers.filter { h ->
-                fitsHeaderLine(h).also { if (!it) warnings += "header '${h.name.firstLine()}' cannot be written as one header line; it is not converted" }
-            },
+            headers = writableHeaders(headers, warnings),
             body = body,
             fileVariables = referencesLast(inherited.variables + ownVariables),
-            assertions = assertions.filter { a ->
-                a.isOneLine().also { if (!it) warnings += "assertion '${a.firstLine()}' has a multi-line value, which is not converted" }
-            },
+            assertions = writableAssertions(assertions, warnings),
         )
         if (!url.isOneLine()) {
             warnings += "the URL has a multi-line value; the request is not converted"
             return BrunoRequest(template.copy(url = ""), sequence, warnings, converted = false)
         }
         return BrunoRequest(template, sequence, warnings)
+    }
+
+    private fun reportOtherBlocks(file: BruFile, warnings: MutableList<String>) {
+        for (block in file.blocks) {
+            if (block.name in quiet || block.name in methods || block.name == "vars:pre-request") continue
+            warnings += when {
+                block.name.startsWith("script:") || block.name == "tests" -> "block '${block.name}' (JavaScript) is not converted"
+                block.name.startsWith("vars:") -> "block '${block.name}' is not converted (set the variables in the environment or as file variables)"
+                block.name.startsWith("auth:") -> "authentication '${block.name}' is not converted"
+                block.name.startsWith("body:") -> "body '${block.name}' is not converted"
+                else -> "block '${block.name}' is not converted"
+            }
+        }
+    }
+
+    private fun writableHeaders(headers: List<Header>, warnings: MutableList<String>) = headers.filter { h ->
+        fitsHeaderLine(h).also { if (!it) warnings += "header '${h.name.firstLine()}' cannot be written as one header line; it is not converted" }
+    }
+
+    private fun writableAssertions(assertions: List<String>, warnings: MutableList<String>) = assertions.filter { a ->
+        a.isOneLine().also { if (!it) warnings += "assertion '${a.firstLine()}' has a multi-line value, which is not converted" }
     }
 
     /**
@@ -215,9 +222,9 @@ object BrunoConverter {
 
     private fun String.firstLine() = lineSequence().first()
 
-    /** One line that is read as a header: `>> file: x` would be a response save, `# x: y` a comment. */
+    /** One line that is read as a header: `>> file: x` would be a response save, `# x: y` a comment, `&x: y` part of the URL. */
     private fun fitsHeaderLine(h: Header) = h.name.isOneLine() && h.value.isOneLine() &&
-        h.name.none { it.isWhitespace() || it == '<' || it == '>' } && !HttpLineSyntax.isComment(h.name)
+        h.name.none { it.isWhitespace() || it == '<' || it == '>' } && !HttpLineSyntax.isComment(h.name) && !HttpLineSyntax.isQueryContinuation(h.name)
 
     /**
      * True when the `.http` file gives [body] back as written and reads nothing else from it (no second request, file
