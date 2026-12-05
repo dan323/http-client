@@ -5,6 +5,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- `convert-bruno`: a `.bru` file without a request block or without a URL was written as a request line with no URL, so the whole `.http` file it was in could not be parsed. Such a request is now left out with a warning.
+
 ## [0.8.1] - 2026-12-05
 
 Highlights:

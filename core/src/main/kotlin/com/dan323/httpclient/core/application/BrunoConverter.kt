@@ -63,7 +63,7 @@ object BrunoConverter {
         val file = BruParser.parse(text)
         val warnings = file.problems.map { "malformed block: $it" }.toMutableList()
         val methodBlock = file.blocks.firstOrNull { it.name in methods }
-            ?: return BrunoRequest(RequestTemplate(fallbackName, "GET", ""), 0, warnings + "no request block (get, post, ...) found")
+            ?: return notConverted(RequestTemplate(fallbackName, "GET", ""), 0, warnings, "no request block (get, post, ...) found")
         val meta = file.block("meta")?.entries().orEmpty()
         val name = meta.firstOrNull { it.key == "name" }?.value?.ifBlank { null } ?: fallbackName
         val sequence = meta.firstOrNull { it.key == "seq" }?.value?.toIntOrNull() ?: 0
@@ -98,12 +98,17 @@ object BrunoConverter {
             fileVariables = referencesLast(inherited.variables + ownVariables),
             assertions = writableAssertions(assertions, warnings),
         )
-        if (!url.isOneLine()) {
-            warnings += "the URL has a multi-line value; the request is not converted"
-            return BrunoRequest(template.copy(url = ""), sequence, warnings, converted = false)
+        // a request line needs a URL: without one the whole .http file would not parse
+        val problem = when {
+            settings["url"].isNullOrBlank() -> "there is no URL"
+            !url.isOneLine() -> "the URL has a multi-line value"
+            else -> return BrunoRequest(template, sequence, warnings)
         }
-        return BrunoRequest(template, sequence, warnings)
+        return notConverted(template.copy(url = ""), sequence, warnings, problem)
     }
+
+    private fun notConverted(template: RequestTemplate, sequence: Int, warnings: List<String>, reason: String) =
+        BrunoRequest(template, sequence, warnings + "$reason; the request is not converted", converted = false)
 
     private fun reportOtherBlocks(file: BruFile, warnings: MutableList<String>) {
         for (block in file.blocks) {

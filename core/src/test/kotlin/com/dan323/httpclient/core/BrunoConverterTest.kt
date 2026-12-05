@@ -430,6 +430,20 @@ class BrunoConverterTest {
         }
     }
 
+    @Test fun aFileWithoutARequestBlockIsNotConverted() {
+        val r = BrunoConverter.request("meta {\n  name: x\n}\n", "f")
+        assertTrue(!r.converted)
+        assertTrue(r.warnings.any { "no request block" in it && "not converted" in it })
+    }
+
+    @Test fun aRequestWithoutAUrlIsNotConverted() {
+        for (text in listOf("get {\n}\n", "get {\n  url:\n}\n", "get {\n  url:\n}\n\nparams:query {\n  a: 1\n}\n")) {
+            val r = BrunoConverter.request(text, "f")
+            assertTrue(!r.converted, text)
+            assertTrue(r.warnings.any { "there is no URL" in it }, text)
+        }
+    }
+
     @Test fun aRequestWithAMultiLineUrlIsNotConverted() {
         val r = post("", url = "\'\'\'\n    http://h\n\n    >>! ./a\n  \'\'\'")
         assertTrue(!r.converted)
