@@ -61,6 +61,5 @@ Releases only attach files to GitHub; nothing is published to other channels. Po
 
 - Homebrew tap or cask, Scoop bucket, winget manifest for the CLI and the desktop app.
 - JetBrains Marketplace listing for the plugin (needs a vendor account, a signing certificate and a Marketplace token).
-- Code signing and notarization of the macOS and Windows installers.
 - A GitHub Action wrapper (`uses: dan323/http-client@v1`) that downloads `httpc`.
 - An SDKMAN or Docker image of the CLI.

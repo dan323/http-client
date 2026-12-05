@@ -2,23 +2,24 @@
 
 Issues found in the R1-R13 review (all fixed or deliberately left; the history is in [../CHANGELOG.md](../CHANGELOG.md)) and
 accepted for now. None blocks a release. Fix one when it starts to matter, then delete its line.
+Those under [Final](#final) are decided: they stay as they are in 1.0.0 and are not open work.
 Related: [competitive-gaps.md](competitive-gaps.md) (what to add), [PLAN.md](PLAN.md) (open tasks).
 
 ## Execution and security
 
-- **File confinement can be raced.** Someone with write access inside an allowed folder can swap a parent directory for a symlink between the check and the read.
-- **Public Suffix List is a snapshot.** Cookie `Domain` checks use the list bundled in `core` (2026-11-06); suffixes added later are not recognised until the file is refreshed (procedure in [design-notes.md](design-notes.md#cookie-jar)).
-- Multipart bodies are built in memory, file parts included: a very large upload is read completely before it is sent.
 - **Variables inside files are not supported.** `<@ path` sends a file without `{{` unchanged and fails the request when the file holds `{{`; `< path` sends any file unchanged.
-
-## CLI
-
-- `samePath` compares file names case-insensitively within one folder, so two reports that differ only by case are rejected even on case-sensitive file systems (conservative).
 
 ## Front ends
 
 - **Plugin:** the VFS listener (forget on delete/move), the gutter icon, and the tool window have no automated tests (they need an IDE). The plugin was checked by hand on IntelliJ IDEA Ultimate 2026.3 and later in a Community install and on the 2026.1 baseline (T21; the recorded checks cover the gutter icon, the tool window and the reset on edit, not delete/move).
-- **Desktop installers:** the installers are unsigned (the macOS DMG and Linux DEB were installed and run by hand on 0.6.0).
+
+## Final
+
+- **File confinement can be raced.** Someone with write access inside an allowed folder can swap a parent directory for a symlink between the check and the read.
+- **Public Suffix List is a snapshot.** Cookie `Domain` checks use the list bundled in `core` (2026-11-06); suffixes added later are not recognised until the file is refreshed (procedure in [design-notes.md](design-notes.md#cookie-jar)).
+- **Large uploads use memory.** Multipart bodies are built in memory, file parts included: a very large upload is read completely before it is sent.
+- **Report paths ignore case.** `samePath` compares file names case-insensitively within one folder, so two reports that differ only by case are rejected even on case-sensitive file systems (conservative).
+- **The desktop installers are unsigned,** because signing needs paid certificates. macOS and Windows may warn on first start. The macOS DMG and Linux DEB were installed and run by hand on 0.6.0.
 
 ## Mock server (test fixture, low priority)
 
