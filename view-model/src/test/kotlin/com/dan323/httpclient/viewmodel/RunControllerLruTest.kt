@@ -57,6 +57,15 @@ class RunControllerLruTest {
         runMe(f("a.http")); assertEquals(before + 1, logins())
     }
 
+    @Test fun forgetOfAFolderDropsTheFilesBelowIt() {
+        runMe(f("dir/sub/a.http")); runMe(f("dir2/a.http"))
+        controller.forget(f("dir"))
+        assertEquals(1, controller.cachedSessions)
+        val before = logins()
+        runMe(f("dir2/a.http")); assertEquals(before, logins(), "a folder with a longer name is not below it")
+        runMe(f("dir/sub/a.http")); assertEquals(before + 1, logins())
+    }
+
     @Test fun runningSessionIsNeverEvictedNorReset() {
         gate = CountDownLatch(1)
         val t = thread { runMe(f("a.http")) }

@@ -75,10 +75,13 @@ class RunController(
      */
     fun invalidateSessions() = synchronized(acquireLock) { sessions.clear() }
 
-    /** Drops the remembered responses of [file] (it changed on disk or in the editor). Sessions that are running stay. */
-    fun forget(file: Path) {
-        val abs = file.toAbsolutePath()
-        synchronized(acquireLock) { sessions.keys.removeAll { it.file == abs && !running.containsKey(it) } }
+    /**
+     * Drops the remembered responses of [path], or of the files below it when it is a folder (it changed, or is no
+     * longer there). Sessions that are running stay.
+     */
+    fun forget(path: Path) {
+        val abs = path.toAbsolutePath()
+        synchronized(acquireLock) { sessions.keys.removeAll { it.file.startsWith(abs) && !running.containsKey(it) } }
     }
 
     /** Number of cached sessions (for tests and diagnostics). */

@@ -10,10 +10,6 @@ import com.intellij.codeInsight.daemon.DaemonCodeAnalyzer
 import com.intellij.openapi.Disposable
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.vfs.VirtualFileManager
-import com.intellij.openapi.vfs.newvfs.BulkFileListener
-import com.intellij.openapi.vfs.newvfs.events.VFileDeleteEvent
-import com.intellij.openapi.vfs.newvfs.events.VFileEvent
-import com.intellij.openapi.vfs.newvfs.events.VFileMoveEvent
 import com.intellij.openapi.components.PersistentStateComponent
 import com.intellij.openapi.components.Service
 import com.intellij.openapi.components.State
@@ -53,14 +49,10 @@ class HttpClientService(private val project: Project) : Disposable, PersistentSt
     override fun loadState(saved: Saved) { clientState.environmentChoice = EnvironmentChoice.of(saved.environment) }
 
     init {
-        // Drop what is remembered about a file when it is deleted or moved/renamed (closing an editor keeps it: a
-        // reopened file is still the same text, and the cache is bounded anyway).
-        ApplicationManager.getApplication().messageBus.connect(this).subscribe(VirtualFileManager.VFS_CHANGES, object : BulkFileListener {
-            override fun before(events: List<VFileEvent>) {
-                events.filter { it is VFileDeleteEvent || it is VFileMoveEvent }
-                    .forEach { e -> e.file?.let { f -> if (f.extension == "http") clientState.forget(Path.of(f.path)) } }
-            }
-        })
+        // Drop what is remembered about a file when it, or a folder above it, is deleted, moved or renamed (closing an
+        // editor keeps it: a reopened file is still the same text, and the cache is bounded anyway).
+        ApplicationManager.getApplication().messageBus.connect(this)
+            .subscribe(VirtualFileManager.VFS_CHANGES, ForgetOnPathChange(clientState::forget))
     }
 
     init {
