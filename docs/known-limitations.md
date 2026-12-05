@@ -5,16 +5,13 @@ accepted for now. None blocks a release. Fix one when it starts to matter, then 
 Those under [Final](#final) are decided: they stay as they are in 1.0.0 and are not open work.
 Related: [competitive-gaps.md](competitive-gaps.md) (what to add), [PLAN.md](PLAN.md) (open tasks).
 
-## Execution and security
-
-- **Variables inside files are not supported.** `<@ path` sends a file without `{{` unchanged and fails the request when the file holds `{{`; `< path` sends any file unchanged.
-
 ## Front ends
 
 - **Plugin:** the VFS listener (forget on delete/move), the gutter icon, and the tool window have no automated tests (they need an IDE). The plugin was checked by hand on IntelliJ IDEA Ultimate 2026.3 and later in a Community install and on the 2026.1 baseline (T21; the recorded checks cover the gutter icon, the tool window and the reset on edit, not delete/move).
 
 ## Final
 
+- **Variables inside files are not supported.** `<@ path` sends a file without `{{` unchanged and fails the request when the file holds `{{`; `< path` sends any file unchanged.
 - **File confinement can be raced.** Someone with write access inside an allowed folder can swap a parent directory for a symlink between the check and the read.
 - **Public Suffix List is a snapshot.** Cookie `Domain` checks use the list bundled in `core` (2026-11-06); suffixes added later are not recognised until the file is refreshed (procedure in [design-notes.md](design-notes.md#cookie-jar)).
 - **Large uploads use memory.** Multipart bodies are built in memory, file parts included: a very large upload is read completely before it is sent.
