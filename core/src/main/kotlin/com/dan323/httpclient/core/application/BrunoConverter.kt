@@ -11,7 +11,13 @@ import com.dan323.httpclient.core.domain.RequestTemplate
  * A converted Bruno request. [warnings] name everything that could not be carried over (scripts, tests, other
  * authentication modes, ...): nothing is dropped silently.
  */
-data class BrunoRequest(val template: RequestTemplate, val sequence: Int, val warnings: List<String>)
+data class BrunoRequest(
+    val template: RequestTemplate,
+    val sequence: Int,
+    val warnings: List<String>,
+    /** False when the request cannot be written to a `.http` file at all; [warnings] says why. */
+    val converted: Boolean = true,
+)
 
 /**
  * Settings from `collection.bru` or `folder.bru` that requests inherit: [headers], [auth] (set when [authSet], also
@@ -71,7 +77,7 @@ object BrunoConverter {
         val own = file.block("headers")?.entries().orEmpty().filter { it.enabled }.singleLine("header", warnings).map { Header(it.key, fix(it.value)) }
         val headers = (inherited.headers.filter { h -> own.none { it.name.equals(h.name, ignoreCase = true) } } + own).toMutableList()
         val declared = headers.toList()
-        val body = body(settings["body"], file, headers, warnings, rootPrefix).takeUnless { readsDifferently(it, warnings) }
+        val body = body(settings["body"], file, headers, warnings, rootPrefix).takeIf { readsBack(headers.filter(::fitsHeaderLine), it, warnings) }
         // a dropped body must not leave the Content-Type that was added for it
         if (body == null) { headers.clear(); headers.addAll(declared) }
         if (settings["auth"] == "inherit") {
@@ -82,27 +88,42 @@ object BrunoConverter {
         val ownVariables = file.block("vars:pre-request")?.entries().orEmpty().filter { it.enabled }.singleLine("variable", warnings).associate { it.key to fix(it.value) }
 
         val assertions = assertions(file.block("assert"), warnings)
+        reportOtherBlocks(file, warnings)
+        val template = RequestTemplate(
+            name = name.trim().replace(Regex("\\s+"), "-"),
+            method = methodBlock.name.uppercase(),
+            url = url,
+            headers = writableHeaders(headers, warnings),
+            body = body,
+            fileVariables = referencesLast(inherited.variables + ownVariables),
+            assertions = writableAssertions(assertions, warnings),
+        )
+        if (!url.isOneLine()) {
+            warnings += "the URL has a multi-line value; the request is not converted"
+            return BrunoRequest(template.copy(url = ""), sequence, warnings, converted = false)
+        }
+        return BrunoRequest(template, sequence, warnings)
+    }
+
+    private fun reportOtherBlocks(file: BruFile, warnings: MutableList<String>) {
         for (block in file.blocks) {
-            if (block.name in quiet || block.name in methods) continue
+            if (block.name in quiet || block.name in methods || block.name == "vars:pre-request") continue
             warnings += when {
                 block.name.startsWith("script:") || block.name == "tests" -> "block '${block.name}' (JavaScript) is not converted"
-                block.name == "vars:pre-request" -> continue
                 block.name.startsWith("vars:") -> "block '${block.name}' is not converted (set the variables in the environment or as file variables)"
                 block.name.startsWith("auth:") -> "authentication '${block.name}' is not converted"
                 block.name.startsWith("body:") -> "body '${block.name}' is not converted"
                 else -> "block '${block.name}' is not converted"
             }
         }
-        val template = RequestTemplate(
-            name = name.trim().replace(Regex("\\s+"), "-"),
-            method = methodBlock.name.uppercase(),
-            url = url,
-            headers = headers,
-            body = body,
-            fileVariables = referencesLast(inherited.variables + ownVariables),
-            assertions = assertions,
-        )
-        return BrunoRequest(template, sequence, warnings)
+    }
+
+    private fun writableHeaders(headers: List<Header>, warnings: MutableList<String>) = headers.filter { h ->
+        fitsHeaderLine(h).also { if (!it) warnings += "header '${h.name.firstLine()}' cannot be written as one header line; it is not converted" }
+    }
+
+    private fun writableAssertions(assertions: List<String>, warnings: MutableList<String>) = assertions.filter { a ->
+        a.isOneLine().also { if (!it) warnings += "assertion '${a.firstLine()}' has a multi-line value, which is not converted" }
     }
 
     /**
@@ -195,22 +216,31 @@ object BrunoConverter {
         }
     }
 
+    // Nothing from a collection may add a line to the `.http` file: such a line could be a directive that reads a local
+    // file or writes the response over one.
+    private fun String.isOneLine() = '\n' !in this && '\r' !in this
+
+    private fun String.firstLine() = lineSequence().first()
+
+    /** One line that is read as a header: `>> file: x` would be a response save, `# x: y` a comment, `&x: y` part of the URL. */
+    private fun fitsHeaderLine(h: Header) = h.name.isOneLine() && h.value.isOneLine() &&
+        h.name.none { it.isWhitespace() || it == '<' || it == '>' } && !HttpLineSyntax.isComment(h.name) && !HttpLineSyntax.isQueryContinuation(h.name)
+
     /**
-     * Body text that the `.http` file would read as something else is left out with a warning: a line starting with `###`
-     * would split the request, and text that is one `< path` / `<@ path` line would send that file, which a collection
-     * must not choose by writing it as text (only `@file(...)` names a file).
+     * True when the `.http` file gives [body] back as written and reads nothing else from it (no second request, file
+     * reference, `>>` save or `<>` link). Otherwise the body is left out with a warning.
      */
-    private fun readsDifferently(body: Body?, warnings: MutableList<String>): Boolean {
-        val texts = when (body) {
-            is Body.Text -> listOf(body.content)
-            is Body.Multipart -> body.parts.mapNotNull { (it.content as? PartContent.Text)?.content }
-            else -> emptyList()
+    private fun readsBack(headers: List<Header>, body: Body?, warnings: MutableList<String>): Boolean {
+        if (body == null) return true
+        val written = HttpFileWriter.write(listOf(RequestTemplate(null, "POST", "http://host", headers, body)))
+        val read = try {
+            HttpFileParser().parse(written).requests.singleOrNull()
+        } catch (_: HttpParseException) {
+            null
         }
-        val splits = texts.any { t -> t.lineSequence().any { it.startsWith("###") } }
-        if (splits) warnings += "the body has a line starting with ### , which a .http file reads as the start of the next request; the body is not converted"
-        val file = texts.any { t -> t.lines().singleOrNull { it.isNotBlank() }?.let { HttpLineSyntax.isFileReference(it.trim()) } == true }
-        if (file) warnings += "the body has a text that is only a '< path' line, which a .http file reads as a file to send; the body is not converted"
-        return splits || file
+        val same = read != null && read.body == body && read.saveResponse == null && read.responseLinks.isEmpty()
+        if (!same) warnings += "the body would not be read back from a .http file as written (a line such as ###, < path, >> path or <> path means something else there); the body is not converted"
+        return same
     }
 
     private fun text(file: BruFile, block: String, type: String, ensureType: (String) -> Unit, warnings: MutableList<String>): Body? {

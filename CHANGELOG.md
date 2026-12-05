@@ -5,6 +5,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Security
+
+- `convert-bruno`: text from a collection could become a directive in the `.http` file it wrote, without a warning: a closing `>>! path` line in a body (or in a multi-line URL or token) saved the server's response over that file when the converted request ran, and `< path` read one. Check files converted with 0.8.0 or earlier from a collection you do not trust.
+
 ### Changed
 
 - `<@ path` no longer sends something other than what it asks for. Variables inside files are still not supported, so a file that holds `{{` now fails the request (nothing is sent) instead of going out with the references unresolved; use `< path` to send it unchanged. A file without `{{` is sent as before, without the warning.
