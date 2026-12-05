@@ -444,6 +444,27 @@ class BrunoConverterTest {
         }
     }
 
+    @Test fun aUrlThatIsOnlyAnHttpVersionIsNotConverted() {
+        for (url in listOf("HTTP/1.1", "HTTP/x/y")) {
+            val r = post("", url = url)
+            assertTrue(!r.converted, url)
+            assertTrue(r.warnings.any { "HTTP version" in it }, url)
+        }
+    }
+
+    @Test fun aVariableNameAHttpFileCannotDefineIsLeftOut() {
+        val r = post("vars:pre-request {\n  my var: 1\n  a=b: 2\n  ok.name-1: 3\n}\n")
+        assertEquals(mapOf("ok.name-1" to "3"), r.template.fileVariables)
+        for (name in listOf("my var", "a=b")) assertTrue(r.warnings.any { "variable '$name'" in it }, name)
+    }
+
+    @Test fun anInheritedVariableNameAHttpFileCannotDefineIsLeftOut() {
+        val inherited = BrunoConverter.settings("vars:pre-request {\n  my var: 1\n}\n")
+        val r = BrunoConverter.request("get {\n  url: http://h\n}\n", "f", inherited = inherited)
+        assertEquals(emptyMap(), r.template.fileVariables)
+        assertTrue(r.warnings.any { "variable 'my var'" in it })
+    }
+
     @Test fun aRequestWithAMultiLineUrlIsNotConverted() {
         val r = post("", url = "\'\'\'\n    http://h\n\n    >>! ./a\n  \'\'\'")
         assertTrue(!r.converted)

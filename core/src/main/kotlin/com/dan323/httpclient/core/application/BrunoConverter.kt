@@ -95,13 +95,14 @@ object BrunoConverter {
             url = url,
             headers = writableHeaders(headers, warnings),
             body = body,
-            fileVariables = referencesLast(inherited.variables + ownVariables),
+            fileVariables = referencesLast(writableVariables(inherited.variables + ownVariables, warnings)),
             assertions = writableAssertions(assertions, warnings),
         )
         // a request line needs a URL: without one the whole .http file would not parse
         val problem = when {
             settings["url"].isNullOrBlank() -> "there is no URL"
             !url.isOneLine() -> "the URL has a multi-line value"
+            url.startsWith("HTTP/") -> "the URL reads as an HTTP version"
             else -> return BrunoRequest(template, sequence, warnings)
         }
         return notConverted(template.copy(url = ""), sequence, warnings, problem)
@@ -129,6 +130,13 @@ object BrunoConverter {
 
     private fun writableAssertions(assertions: List<String>, warnings: MutableList<String>) = assertions.filter { a ->
         a.isOneLine().also { if (!it) warnings += "assertion '${a.firstLine()}' has a multi-line value, which is not converted" }
+    }
+
+    /** Only a name without spaces or `=` makes an `@name = value` line; another one would be read as something else. */
+    private fun writableVariables(variables: Map<String, String>, warnings: MutableList<String>) = variables.filterKeys { name ->
+        (HttpLineSyntax.fileVariable("@$name = x")?.groupValues?.get(1) == name).also {
+            if (!it) warnings += "variable '$name' has a name with spaces or '=', which a .http file cannot define; it is not converted"
+        }
     }
 
     /**
