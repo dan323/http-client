@@ -5,9 +5,17 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.8.1] - 2026-12-05
+
+Highlights:
+
+- **Security, `convert-bruno`:** text from a Bruno collection could make the converted request overwrite or send a local file. If you converted a collection you do not trust with 0.8.0 or earlier, check the files it wrote.
+- **Behaviour change, `<@ path`:** a request now fails, and nothing is sent, if the file holds `{{` (variables inside files are not supported). Use `< path` to send the file unchanged.
+- **Multipart:** a `<@ path` part now sends the file instead of the line itself.
+
 ### Security
 
-- `convert-bruno`: text from a collection could become a directive in the `.http` file it wrote, without a warning: a closing `>>! path` line in a body (or in a multi-line URL or token) saved the server's response over that file when the converted request ran, and `< path` read one. Check files converted with 0.8.0 or earlier from a collection you do not trust.
+- `convert-bruno`: text from a collection could become a directive in the `.http` file it wrote, without a warning: a closing `>>! path` line in a body (or in a multi-line URL or token) saved the server's response over that file when the converted request ran, and `< path` read one. A header name could do the same. Such content is now left out with a warning, and a request with a multi-line URL is not converted. Check files converted with 0.8.0 or earlier from a collection you do not trust.
 
 ### Changed
 
@@ -17,6 +25,7 @@ All notable changes to this project are documented here. The format follows
 ### Fixed
 
 - `convert-bruno`: a text body or multipart text field that is only a `< path` line was written as it is, so the converted request sent that local file (a collection could name one, such as `http-client.private.env.json`). Such a body is now left out with a warning, `<@ path` included.
+- `convert-bruno`: a header whose name starts with `?` or `&` was read as part of the URL of the converted request. It is now left out with a warning.
 
 ## [0.8.0] - 2026-12-04
 
