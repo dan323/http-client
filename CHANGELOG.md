@@ -5,6 +5,11 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- `convert-bruno`: a `.bru` file without a request block or without a URL was written as a request line with no URL, so the whole `.http` file it was in could not be parsed. Such a request is now left out with a warning, as is one whose URL starts with `HTTP/`.
+- `convert-bruno`: a variable whose name holds a space was written as a line that was read as the request line, and one with `=` in its name defined a different variable, both without a warning. Such variables are now left out with a warning (environment files are not affected).
+
 ## [0.8.1] - 2026-12-05
 
 Highlights:
