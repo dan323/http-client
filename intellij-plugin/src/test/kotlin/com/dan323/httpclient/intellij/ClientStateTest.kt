@@ -202,6 +202,20 @@ class ClientStateTest {
         assertEquals(1, s.cachedSessions)
     }
 
+    @Test fun forgettingAFolderDropsTheFilesBelowItOnly() {
+        val s = state()
+        s.environmentChoice = dev
+        val inside = Path.of("dir", "sub", "a.http").toAbsolutePath()
+        val beside = Path.of("dir2", "a.http").toAbsolutePath()
+        s.run(inside, text, 5)
+        s.run(beside, text, 5)
+        s.forget(Path.of("dir"))
+        assertEquals(1, s.cachedSessions)
+        sent.clear()
+        s.run(inside, text, 5)
+        assertEquals(listOf("http://h/login", "http://h/me"), sent.toList())
+    }
+
     @Test fun reportListenersCanBeUnregistered() {
         val s = state()
         val got = mutableListOf<Report>()
