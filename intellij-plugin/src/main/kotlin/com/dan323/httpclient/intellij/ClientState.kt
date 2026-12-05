@@ -139,10 +139,11 @@ class ClientState(
         synchronized(lastTexts) { lastTexts.clear() }
     }
 
-    /** Drops everything remembered about [file] (it was deleted or closed). */
-    fun forget(file: Path) {
-        controller.forget(file)
-        synchronized(lastTexts) { lastTexts.remove(file.toAbsolutePath()) }
+    /** Drops everything remembered about [path], or about the files below it when it is a folder (it was deleted, moved or renamed). */
+    fun forget(path: Path) {
+        controller.forget(path)
+        val abs = path.toAbsolutePath()
+        synchronized(lastTexts) { lastTexts.keys.removeAll { it.startsWith(abs) } }
     }
 
     /**

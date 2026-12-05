@@ -14,7 +14,7 @@ It depends only on `com.intellij.modules.platform`, so it is meant to work in Co
 - **Select HTTP Environment** (the picker in the header of every `.http` editor, or the editor context menu) picks variables from the nearest
   `http-client.env.json`, searching upward from the file. The default is "(none)" (variables from the file only); a name that
   no longer exists is an error. The choice is kept per project and survives an IDE restart (stored in the project's workspace file, so it is not shared through version control); a saved name that no longer exists is reported when you run, never replaced.
-- Responses of earlier requests (a login) are remembered per file and environment; any edit to the file, or deleting or moving it,
+- Responses of earlier requests (a login) are remembered per file and environment; any edit to the file, or deleting, moving or renaming it or a folder above it,
   drops them, and **Reset chain** in the tool window forgets them all. One request runs at a time.
 - **HTTP Response** tool window (with the **Reset chain** and **Cancel** buttons, which have icons and tooltips; before the first run it explains how to run a request, naming the shortcut if you have assigned one) with status, timing, assertion results (`# @assert`: a summary and a PASS/FAIL line each), headers and the body (JSON pretty-printed). A **Help** link there and in the environment header opens the plugin page of the user guide.
 - **Cancel** (a button in the tool window and the title-bar action *Cancel HTTP Request*, enabled only while a request runs) stops the running request; the tool window shows `Cancelled` above the responses that had arrived, and the cancelled request is not remembered.
@@ -44,7 +44,7 @@ Install the zip via *Settings → Plugins → ⚙ → Install Plugin from Disk�
 - `HttpAnnotator.kt`, `HttpCompletion.kt`, `HttpGotoDeclaration.kt` — editor intelligence on top of `VariableAnalysis` and the `view-model` helpers (`analyzeFor`, `completions`/`applyCompletion`, `declarationOf`).
 - `EnvironmentEditorHeader.kt` — the environment picker shown in the header of `.http` editors (an `EditorNotificationProvider`).
 - `ClientState.kt` — IDE-independent state: environment choice, last report and listeners, the run guard, text-based session invalidation, on top of the shared `RunController`.
-- `HttpClientService.kt` — project service wrapping `ClientState`; forgets files on VFS delete/move and closes the `SessionFactory` when the project is disposed.
+- `HttpClientService.kt` — project service wrapping `ClientState`; forgets files on VFS delete, move and rename (`ForgetOnPathChange.kt`) and closes the `SessionFactory` when the project is disposed.
 - `EnvironmentItems.kt` — the picker entries for the environment choice (used by the editor header and the popup action).
 - `ResponseToolWindowFactory.kt` — the response panel; JSON colouring and status/duration formatting come from the shared `view-model` module (its kotlinx-serialization is excluded from the plugin zip, the IDE provides it).
 - `src/main/resources/META-INF/plugin.xml` — registrations.
@@ -78,7 +78,7 @@ Also verified by hand (reported 2026-12-03): a Community install, the 2026.1 bas
 `0.5.0-rc1`: underlines, completion, go to declaration, Run All, the remembered environment, Show Linked HTTP
 Response, assertion results, Cancel and the Help links. The highlighting of directives (`# @name`, `# @assert`) works too. The plugin does not load in 2025.3 (build 253) by design.
 
-The VFS listener, gutter icon and tool window are not covered by tests (they need a running IDE). The editor intelligence (underlines, completion, go to declaration) has a light-fixture test for completion only; the annotator, go to declaration and the assertion rendering in the tool window have no automated tests and were checked by hand only. Find usages and rename of variables do not exist.
+The gutter icon and tool window are not covered by tests (they need a running IDE). The editor intelligence (underlines, completion, go to declaration) has a light-fixture test for completion only; the annotator, go to declaration and the assertion rendering in the tool window have no automated tests and were checked by hand only. Find usages and rename of variables do not exist.
 
 `{{$env.NAME}}` reads nothing by default: allow names under **Settings | Tools | HTTP Client: Allowed Access**, or with `-Dhttpclient.allowEnv=NAME,NAME` (JVM option) or the environment variable `HTTPC_ALLOW_ENV=NAME,NAME`; all are merged. See [docs/features.md](../docs/features.md).
 

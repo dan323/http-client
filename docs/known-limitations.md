@@ -11,7 +11,7 @@ Related: [competitive-gaps.md](competitive-gaps.md) (what to add), [PLAN.md](PLA
 
 ## Front ends
 
-- **Plugin:** the VFS listener (forget on delete/move), the gutter icon, and the tool window have no automated tests (they need an IDE). The plugin was checked by hand on IntelliJ IDEA Ultimate 2026.3 and later in a Community install and on the 2026.1 baseline (T21; the recorded checks cover the gutter icon, the tool window and the reset on edit, not delete/move).
+- **Plugin:** the gutter icon and the tool window have no automated tests (they need an IDE). The plugin was checked by hand on IntelliJ IDEA Ultimate 2026.3 and later in a Community install and on the 2026.1 baseline (T21; the recorded checks cover the gutter icon, the tool window and the reset on edit; deleting and moving a file were also checked by hand on 0.8.1).
 
 ## Final
 
