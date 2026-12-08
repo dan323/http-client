@@ -14,3 +14,11 @@ application {
     mainClass.set("com.dan323.httpclient.cli.MainKt")
     applicationName = "httpc"
 }
+
+distributions {
+    main {
+        contents {
+            from(rootProject.file("LICENSE"))
+        }
+    }
+}
