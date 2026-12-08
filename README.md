@@ -1,6 +1,36 @@
 # http-client
 
-A Postman-style HTTP client that implements a practical subset of the JetBrains `.http` format, with additional testing and execution features. See [how it differs from the JetBrains HTTP Client](docs/jetbrains-compatibility.md).
+**Run your `.http` files from the terminal, in CI and from your coding agent.** Plain-text requests with assertions, chaining and environments, in a practical subset of the JetBrains `.http` format plus assertions and chaining, with no account and no cloud.
+
+![Request list and assertion results in the desktop app](user-guide/site/assets/desktop/assertion-results.png)
+
+```http
+# @name create-item
+# @assert status == 200
+# @assert body.$.json.name == "widget"
+POST {{base}}/post
+Content-Type: application/json
+
+{ "name": "widget", "token": "{{$uuid}}" }
+
+###
+# @assert status == 200
+GET {{base}}/get?token={{create-item.response.body.$.json.token}}
+```
+
+```
+httpc requests.http --env staging --fail-on-http-error --report-junit report.xml
+```
+
+A failed assertion makes `httpc` exit with 1, so the same file that you try by hand is your CI test. Try the [smoke test](examples/smoke-test.http), or start from the [getting started](docs/getting-started.md) page.
+
+## Why use it
+
+- **One file, four front ends:** the command line, a desktop app, an IntelliJ plugin and an MCP server read the same `.http` files.
+- **Made for CI:** assertions, chaining, JUnit and JSON reports, stable exit codes and an offline `--check` ([what is stable](docs/stability.md)).
+- **Guarded for agents:** `httpc-mcp` lets Claude Code or another MCP client list, check and run requests, on your machine, with folder and host limits and private values never returned ([guide](user-guide/site/agents.md)).
+- **Coming from Bruno or the JetBrains client:** `httpc convert-bruno` turns a collection into `.http` files, and [the differences from JetBrains](docs/jetbrains-compatibility.md) are written down.
+- **Local:** nothing is sent anywhere except your requests, and there is no account. The installers are not signed (macOS and Windows may warn on first start).
 
 ## Ways to use it
 
