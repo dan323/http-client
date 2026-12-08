@@ -11,7 +11,7 @@ Related: [competitive-gaps.md](competitive-gaps.md) (what to add), [PLAN.md](PLA
 
 ## Final
 
-- **Variables inside files are not supported.** `<@ path` sends a file without `{{` unchanged and fails the request when the file holds `{{`; `< path` sends any file unchanged.
+- **Variables inside files are not supported.** `<@ path` sends a file without `{{` unchanged and fails the request when the file holds `{{` (the check looks for two adjacent `{` bytes without decoding the file, so it assumes UTF-8 or a single-byte encoding such as ISO-8859-1: in UTF-16 a written `{{` is not recognised, and in UTF-16 and in encodings such as Shift_JIS or GBK, where a character can end in the byte of `{`, other text can fail the request); `< path` sends any file unchanged.
 - **File confinement can be raced.** Someone with write access inside an allowed folder can swap a parent directory for a symlink between the check and the read.
 - **Public Suffix List is a snapshot.** Cookie `Domain` checks use the list bundled in `core` (2026-11-06); suffixes added later are not recognised until the file is refreshed (procedure in [design-notes.md](design-notes.md#cookie-jar)).
 - **Large uploads use memory.** Multipart bodies are built in memory, file parts included: a very large upload is read completely before it is sent.
