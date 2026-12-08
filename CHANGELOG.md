@@ -5,6 +5,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- An MIT `LICENSE` file.
+
 ### Fixed
 
 - IntelliJ plugin: renaming a `.http` file, or deleting, moving or renaming a folder above it, kept its remembered responses, so a file that later had the same path and text reused them (a login was not sent again).
