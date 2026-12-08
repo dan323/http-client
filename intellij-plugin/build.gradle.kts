@@ -63,3 +63,6 @@ intellijPlatform {
         version = project.version.toString()
     }
 }
+
+// The plugin's jar carries the MIT notice (META-INF/LICENSE), so it travels with the plugin zip.
+tasks.named<Jar>("jar") { from(rootProject.file("LICENSE")) { into("META-INF") } }

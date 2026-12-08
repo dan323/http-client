@@ -52,6 +52,7 @@ compose.desktop {
             targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
             packageName = "HTTP Client"
             packageVersion = installerVersion
+            licenseFile.set(rootProject.file("LICENSE"))
             description = "Postman-style client for .http files (a practical subset of the JetBrains format)"
             windows { menuGroup = "HTTP Client" }
             // Debian package names must be lowercase with no spaces.

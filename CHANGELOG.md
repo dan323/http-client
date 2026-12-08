@@ -7,7 +7,7 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
-- An MIT `LICENSE` file, also included in the `httpc` and `httpc-mcp` archives.
+- An MIT `LICENSE` file, also included in the `httpc` and `httpc-mcp` archives, the IntelliJ plugin and the desktop installers.
 
 ### Fixed
 
