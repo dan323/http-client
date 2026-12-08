@@ -7,7 +7,7 @@ Related: [competitive-gaps.md](competitive-gaps.md) (what to add), [PLAN.md](PLA
 
 ## Front ends
 
-- **Plugin:** the gutter icon and the tool window have no automated tests (they need an IDE). The plugin was checked by hand on IntelliJ IDEA Ultimate 2026.3 and later in a Community install and on the 2026.1 baseline (T21; the recorded checks cover the gutter icon, the tool window and the reset on edit; deleting and moving a file were also checked by hand on 0.8.1).
+- **Plugin:** the gutter icon and the tool window have no automated tests (they need an IDE). The plugin was checked by hand on IntelliJ IDEA Ultimate 2026.3 and later in a Community install and on the 2026.1 baseline (T21; the recorded checks cover the gutter icon, the tool window and the reset on edit; deleting, moving and renaming a file, and renaming a folder, were also checked by hand). Renaming, moving or deleting a file (or a folder above it) while one of its requests is running does not drop that file's remembered responses: a running session is kept, and it stays remembered once the run ends. If the file later has the same path and text, a chained request such as a login is not sent again; **Reset chain** forgets it.
 
 ## Final
 
