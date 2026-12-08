@@ -104,6 +104,6 @@ the previous one is merged. Dependencies not listed in a wave are already satisf
 
 - [x] The plugin is verified by hand on a Community install and on the 2026.1 baseline, including run all and the remembered environment (T21, T23).
 - [x] The macOS DMG and the Linux DEB are installed and run by hand (T25; release 0.6.0).
-- [ ] The MCP server has been used with real agents for some weeks; its flags, tool names and result shape are then fixed.
+- [x] The MCP server has been used with real agents for some weeks; its flags, tool names and result shape are fixed (confirmed by the maintainer, December 2026).
 - [x] [stability.md](stability.md) says what is stable (decided; MCP results as structured content): the CLI options and exit codes, the report schemas (JSON, JUnit), the MCP tool arguments and results, and the `.http` dialect.
-- [ ] The gaps in [known-limitations.md](known-limitations.md) that a user can hit are fixed or documented as final.
+- [x] The gaps in [known-limitations.md](known-limitations.md) that a user can hit are fixed or documented as final.
