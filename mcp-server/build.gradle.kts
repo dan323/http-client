@@ -17,6 +17,14 @@ application {
     applicationName = "httpc-mcp"
 }
 
+distributions {
+    main {
+        contents {
+            from(rootProject.file("LICENSE"))
+        }
+    }
+}
+
 // the server reports the project version in `initialize` (httpc-mcp.properties is filled in here)
 tasks.processResources {
     inputs.property("version", project.version.toString())
