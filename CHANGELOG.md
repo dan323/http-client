@@ -5,6 +5,16 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-09
+
+Highlights:
+
+- **Stable interface:** from 1.0.0 the CLI options and exit codes, the report schemas (JSON and JUnit), the MCP tool arguments and results and the `.http` dialect do not change in a way that breaks a script, a CI job or an agent, except in a new major version. What is covered: [docs/stability.md](docs/stability.md).
+- **License:** the project is under the MIT license. The `LICENSE` file is in every download.
+- **`convert-bruno`:** a Bruno request that cannot be written as a `.http` request (no URL, a URL that starts with `HTTP/`, a variable name with a space or `=`) is left out with a warning instead of breaking the whole file.
+- **IntelliJ plugin:** renaming a file, or changing a folder above it, no longer keeps its remembered responses.
+- **Limits:** [docs/known-limitations.md](docs/known-limitations.md) lists what stays as it is in 1.0.0 (the *Final* section).
+
 ### Added
 
 - An MIT `LICENSE` file, also included in the `httpc` and `httpc-mcp` archives, the IntelliJ plugin and the desktop installers.
