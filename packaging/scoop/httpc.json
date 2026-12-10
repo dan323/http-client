@@ -1,0 +1,16 @@
+{
+    "version": "1.0.0",
+    "description": "Run, check and report on .http files from the terminal, in CI and from a coding agent",
+    "homepage": "https://dan323.github.io/http-client/",
+    "license": "MIT",
+    "notes": "httpc needs Java 21 or newer on PATH (or JAVA_HOME), for example: scoop install java/temurin21-jdk",
+    "url": "https://github.com/dan323/http-client/releases/download/v1.0.0/httpc-1.0.0.zip",
+    "hash": "b2c0828093734cf76f140e50cef3ef0457aba254451001703341338baf67276b",
+    "extract_dir": "httpc-1.0.0",
+    "bin": "bin\\httpc.bat",
+    "checkver": "github",
+    "autoupdate": {
+        "url": "https://github.com/dan323/http-client/releases/download/v$version/httpc-$version.zip",
+        "extract_dir": "httpc-$version"
+    }
+}
