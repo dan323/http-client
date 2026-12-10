@@ -11,8 +11,8 @@ Highlights:
 
 - **Stable interface:** from 1.0.0 the CLI options and exit codes, the report schemas (JSON and JUnit), the MCP tool arguments and results and the `.http` dialect do not change in a way that breaks a script, a CI job or an agent, except in a new major version. What is covered: [docs/stability.md](docs/stability.md).
 - **License:** the project is under the MIT license. The `LICENSE` file is in every download.
-- **`convert-bruno`:** a Bruno request that cannot be written as a `.http` request (no URL, a URL that starts with `HTTP/`, a variable name with a space or `=`) is left out with a warning instead of breaking the whole file.
-- **IntelliJ plugin:** renaming a file, or changing a folder above it, no longer keeps its remembered responses.
+- **`convert-bruno`:** a Bruno request that cannot be written as a `.http` request (no URL, a multi-line URL, or a URL that starts with `HTTP/`) is left out with a warning instead of breaking the whole file, and a variable whose name holds a space or `=` is left out of its request with a warning.
+- **IntelliJ plugin:** renaming a file, or changing a folder above it, no longer keeps its remembered responses, unless one of its requests is running at that moment: that session is kept (a limitation, see [docs/known-limitations.md](docs/known-limitations.md)); wait for the run to finish and use **Reset chain**.
 - **Limits:** [docs/known-limitations.md](docs/known-limitations.md) lists what stays as it is in 1.0.0 (the *Final* section).
 
 ### Added
