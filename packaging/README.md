@@ -13,8 +13,8 @@ Scoop without a bucket: `scoop install https://raw.githubusercontent.com/dan323/
 ## At each release
 
 1. Take the new `sha256` of each archive from the release page (or `gh release view vX.Y.Z --json assets`).
-2. Homebrew: change `url` and `sha256` in both formulas. Scoop: change `version` and `hash` (`checkver` and `autoupdate` do this in a bucket).
-3. Check: `brew style` and `brew audit --strict` on the formulas in a tap, `scoop checkver` / `scoop-validate` on the manifests.
+2. Homebrew: change `url` and `sha256` in both formulas. Scoop: change `version`, `url`, `hash` and `extract_dir` (in a bucket, `checkver` and `autoupdate` do this).
+3. Check: `brew style` and `brew audit --strict` on the formulas in a tap, Scoop's `bin/checkver.ps1` (for example `.\bin\checkver.ps1 -App httpc -Dir <bucket folder>`) and `scoop-validate` on the manifests.
 4. Copy the files to the tap (and bucket).
 
 Last checked by hand: `brew style` on both formulas. Not run: a real `brew install`, and the Scoop manifests on Windows.

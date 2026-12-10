@@ -8,7 +8,9 @@
     "hash": "b2c0828093734cf76f140e50cef3ef0457aba254451001703341338baf67276b",
     "extract_dir": "httpc-1.0.0",
     "bin": "bin\\httpc.bat",
-    "checkver": "github",
+    "checkver": {
+        "github": "https://github.com/dan323/http-client"
+    },
     "autoupdate": {
         "url": "https://github.com/dan323/http-client/releases/download/v$version/httpc-$version.zip",
         "extract_dir": "httpc-$version"

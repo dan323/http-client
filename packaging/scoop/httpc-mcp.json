@@ -8,7 +8,9 @@
     "hash": "6d6730e9644526054d0188fa213764d6e20c9090c4161243f7f421c0bb96c41b",
     "extract_dir": "httpc-mcp-1.0.0",
     "bin": "bin\\httpc-mcp.bat",
-    "checkver": "github",
+    "checkver": {
+        "github": "https://github.com/dan323/http-client"
+    },
     "autoupdate": {
         "url": "https://github.com/dan323/http-client/releases/download/v$version/httpc-mcp-$version.zip",
         "extract_dir": "httpc-mcp-$version"
