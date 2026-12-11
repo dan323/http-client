@@ -3,7 +3,8 @@ name: Release
 # Runs when a tag v* is pushed (for example v0.5.0, after the version in build.gradle.kts was bumped to match).
 # A tag with a suffix such as v0.5.0-rc1 is published as a pre-release.
 # It builds the CLI and MCP server distributions, the IntelliJ plugin zip and the desktop installers and attaches them to the
-# GitHub release for the tag (created here if it does not exist yet). Nothing is published anywhere else.
+# GitHub release for the tag (created here if it does not exist yet). For a final version (no suffix) the last job also
+# updates the Homebrew tap dan323/homebrew-http-client, if the secret HOMEBREW_TAP_TOKEN exists (see packaging/README.md).
 # Run manually (Actions > Release > Run workflow) with an existing tag to rebuild and re-attach the assets.
 on:
   push:
@@ -140,3 +141,56 @@ jobs:
             if [[ "$TAG" == *-* ]]; then gh release edit "$TAG" --prerelease; fi
             gh release upload "$TAG" assets/* --clobber
           fi
+
+  # Updates the Homebrew tap with the new httpc and httpc-mcp archives. A final version only (a release candidate is not
+  # published to the tap). Needs the secret HOMEBREW_TAP_TOKEN: a fine-grained token with "Contents: read and write" on
+  # dan323/homebrew-http-client. Without it the job warns and does nothing. The release is already published at this point,
+  # so a failure here leaves it as it is; re-run the workflow for the tag after fixing the cause.
+  homebrew-tap:
+    needs: release
+    if: ${{ !cancelled() && needs.release.result == 'success' && !contains(github.event.inputs.tag || github.ref_name, '-') }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the token exists
+        id: token
+        shell: bash
+        env:
+          TAP_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
+        run: |
+          if [ -n "$TAP_TOKEN" ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::the secret HOMEBREW_TAP_TOKEN is not set, so the Homebrew tap was not updated"
+          fi
+      - if: steps.token.outputs.present == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ env.TAG }}
+          path: http-client
+          persist-credentials: false
+      - if: steps.token.outputs.present == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: dan323/homebrew-http-client
+          token: ${{ secrets.HOMEBREW_TAP_TOKEN }}
+          path: tap
+      - if: steps.token.outputs.present == 'true'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: assets-cli-and-plugin
+          path: assets
+      - name: Update the formulas and push
+        if: steps.token.outputs.present == 'true'
+        shell: bash
+        run: |
+          http-client/packaging/update-tap.sh "${TAG#v}" assets tap
+          cd tap
+          git add Formula
+          if git diff --cached --quiet; then
+            echo "the tap already has ${TAG#v}"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "httpc and httpc-mcp ${TAG#v}"
+          git push
