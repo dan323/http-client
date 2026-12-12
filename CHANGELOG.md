@@ -6,6 +6,7 @@ All notable changes to this project are documented here. The format follows
 ## [Unreleased]
 
 - **Package managers:** `httpc` and `httpc-mcp` install with Homebrew from the tap `dan323/http-client`, which the release workflow updates after each final release. Scoop manifests are in `packaging/scoop` (install from the raw file).
+- **Desktop file dialogs:** checked by hand on Windows: new file, open folder and save response (T25).
 
 ## [1.0.0] - 2026-12-09
 
