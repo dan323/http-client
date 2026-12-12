@@ -183,6 +183,16 @@ jobs:
         if: steps.token.outputs.present == 'true'
         shell: bash
         run: |
+          # a manual run can name an old tag: one from before the script existed, or older than what the tap has
+          if [ ! -f http-client/packaging/update-tap.sh ]; then
+            echo "::notice::$TAG has no packaging/update-tap.sh, so the Homebrew tap was not updated"
+            exit 0
+          fi
+          published=$({ cat tap/Formula/*.rb 2>/dev/null || true; } | sed -nE 's#.*/releases/download/v([0-9]+\.[0-9]+\.[0-9]+)/.*#\1#p' | sort -V | tail -n 1)
+          if [ "$(printf '%s\n' "${TAG#v}" "$published" | sort -V | tail -n 1)" != "${TAG#v}" ]; then
+            echo "::notice::the tap already has $published, newer than ${TAG#v}, so it was not updated"
+            exit 0
+          fi
           http-client/packaging/update-tap.sh "${TAG#v}" assets tap
           cd tap
           git add Formula
