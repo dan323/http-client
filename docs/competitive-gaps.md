@@ -1,9 +1,8 @@
 # Catching up with the competition
 
 What this project lacks compared with Postman, Bruno, the JetBrains HTTP Client and VS Code REST Client, and what to do about it.
-Source: an external review of the repository (Nov 2026, from the public docs, PRs and review threads; the reviewer did not build or run the code).
-Every claim below was checked against [features.md](features.md) and [PLAN.md](PLAN.md); gaps already planned point to their task there.
-Out-of-scope decisions are in [PLAN.md](PLAN.md) ("Later / out of scope for now").
+Source: an external review of the repository (Nov 2026, from the public docs, PRs and review threads; the reviewer did not build or run the code). All the gaps it found that could be fixed cheaply are done (see the changelog); what is left is below.
+Out-of-scope decisions are also in [PLAN.md](PLAN.md) ("Later / out of scope for now").
 
 ## Positioning
 
@@ -24,17 +23,7 @@ We do not try to match either there; we win on plain files, no proprietary colle
 | Postman / cURL import                       | no                                             | yes    | n/a     | yes                     |
 | Cloud sync, team workspaces                 | no (non-goal)                                  | paid   | yes     | no                      |
 
-## 1. Already planned (keep the order in PLAN.md)
-
-| Gap                                                                                               | Task       |
-|---------------------------------------------------------------------------------------------------|------------|
-| Installers and plugin zip built in CI (release workflow done; T25 QA of the assets remains)       | T25        |
-
-## 2. Gaps not in the plan yet
-
-All of these gaps (G1-G9) are done; the details are in the changelog and [features.md](features.md).
-
-## 3. Decisions to make (currently out of scope)
+## Decisions to make (currently out of scope)
 
 These are what Bruno / Postman users will ask for. Each needs a decision, not a ticket.
 
@@ -47,11 +36,4 @@ These are what Bruno / Postman users will ask for. Each needs a decision, not a 
 | OpenAPI-based completion, HTTP/2 settings   | JetBrains          | Later; editor intelligence (T16, T22) is done.                                                                                                                                                              |
 | Cloud sync, team workspaces                 | Postman            | Non-goal: Git is the sync mechanism.                                                                                                                                                                        |
 
-## 4. Suggested order
-
-1. T21: done (the plugin check by hand).
-2. Robustness quick-wins: G1-G8 are done.
-3. Planned feature-work from PLAN.md: Bruno import (T35; the MCP server, T34, is done), the language server and VS Code (T36, T37) and the guide tasks (T28-T31).
-4. Publishing to external channels (Marketplace, winget, a Scoop bucket; Homebrew is done; see the follow-ups in [getting-started.md](getting-started.md)), T25 and the import decision. In-repo distribution (G9: release workflow, CLI distribution, getting-started page, examples) is done.
-
-Do not add protocols or collaboration before the plugin is verified and the quick wins land: the IDE experience is the differentiator.
+Open work is in [PLAN.md](PLAN.md). The IDE experience is the differentiator, so protocols and collaboration come after it.
