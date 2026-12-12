@@ -25,4 +25,4 @@ Run by hand: `packaging/update-tap.sh VERSION ARCHIVE_DIR TAP_DIR`.
 3. Check: `brew style` and `brew audit --strict` on the formulas in a tap, Scoop's `bin/checkver.ps1` (for example `.\bin\checkver.ps1 -App httpc -Dir <bucket folder>`) and `scoop-validate` on the manifests.
 4. Copy the Scoop manifests to the bucket. Copy the formulas to the tap only when not using the job above (otherwise the older ones here would overwrite the new ones).
 
-Last checked by hand: `brew style` on both formulas; on Windows, `scoop install` of `httpc-mcp.json` 1.0.0 from the raw file, then in Claude Code the server connected, listed and analyzed a sample and sent a `POST` after asking for confirmation. Not run: a real `brew install`, and the `httpc` Scoop manifest.
+Last checked by hand: `brew style` on both formulas; on Windows, `scoop install` of `httpc-mcp.json` 1.0.0 from the raw file, then in Claude Code the server connected, listed and analyzed a sample and sent a `POST` after asking for confirmation; `scoop install` of `httpc.json` 1.0.0 from the file, then `httpc --help`, and `--list` and `--check` on a sample (nothing sent). Not run: a real `brew install`.
