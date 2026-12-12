@@ -19,4 +19,11 @@ class HttpcMcp < Formula
       https://dan323.github.io/http-client/agents/
     EOS
   end
+
+  test do
+    request = '{"jsonrpc":"2.0","id":1,"method":"initialize",' \
+              '"params":{"protocolVersion":"2025-06-18","capabilities":{},' \
+              '"clientInfo":{"name":"brew","version":"1"}}}'
+    assert_match '"name":"httpc-mcp"', pipe_output("#{bin}/httpc-mcp --root #{testpath}", "#{request}\n", 0)
+  end
 end
