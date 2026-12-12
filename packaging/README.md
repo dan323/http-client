@@ -17,4 +17,4 @@ Scoop without a bucket: `scoop install https://raw.githubusercontent.com/dan323/
 3. Check: `brew style` and `brew audit --strict` on the formulas in a tap, Scoop's `bin/checkver.ps1` (for example `.\bin\checkver.ps1 -App httpc -Dir <bucket folder>`) and `scoop-validate` on the manifests.
 4. Copy the files to the tap (and bucket).
 
-Last checked by hand: `brew style` on both formulas. Not run: a real `brew install`, and the Scoop manifests on Windows.
+Last checked by hand: `brew style` on both formulas; on Windows, `scoop install` of `httpc-mcp.json` 1.0.0 from the raw file, then in Claude Code the server connected, listed and analyzed a sample and sent a `POST` after asking for confirmation. Not run: a real `brew install`, and the `httpc` Scoop manifest.
