@@ -9,7 +9,7 @@ user-guide/
   check-links.sh     the link check
 ```
 
-**How it fits together.** You write the pages in `site/`. The generators write their output into `site/` too, and it is committed, because the Pages workflow ([pages.yml](../.github/workflows/pages.yml)) runs only the link check and Jekyll on `site/`, not Gradle: what is committed is what is published. That build is one reusable workflow, [guide-build.yml](../.github/workflows/guide-build.yml), which the *Guide check* runs on pull requests as well, so a pull request checks the same build that is deployed. The *Guide check* also makes sure the committed output is still what the generators would produce today. Tasks T29 and T30 in [PLAN.md](../docs/PLAN.md); the reasons are in [user-guide-plan.md](../docs/user-guide-plan.md).
+**How it fits together.** You write the pages in `site/`. The generators write their output into `site/` too, and it is committed, because the Pages workflow ([pages.yml](../.github/workflows/pages.yml)) runs only the link check and Jekyll on `site/`, not Gradle: what is committed is what is published. That build is one reusable workflow, [guide-build.yml](../.github/workflows/guide-build.yml), which the *Guide check* runs on pull requests as well, so a pull request checks the same build that is deployed. The *Guide check* also makes sure the committed output is still what the generators would produce today.
 
 Every picture and every piece of command output in the guide is either generated here or listed in the plugin checklist below with the IDE version it was taken with. No undocumented hand-made image.
 
@@ -20,6 +20,13 @@ Every picture and every piece of command output in the guide is either generated
 | `./gradlew :user-guide:checkLinks`     | runs `check-links.sh`: checks the guide's links into the repository, between pages and to its images (needs bash) |
 
 The *Guide check* workflow ([guide-check.yml](../.github/workflows/guide-check.yml)) runs the link check and the Jekyll build (through `guide-build.yml`) and both generators on Linux in pull requests that touch the guide, this module, or what the generated parts show (the desktop app, the CLI, the samples and the modules they use). Its `guide` job fails when a link is broken or Jekyll fails. Its `generated` job fails when the generated files differ from the committed ones, and only then uploads the regenerated files as the `guide-assets` artifact.
+
+## Hosting and versions
+
+- A small Jekyll site (theme `minima`, configured in `site/_config.yml`), published to GitHub Pages by [pages.yml](../.github/workflows/pages.yml). Publishing needs a one-time setting by a repository admin: *Settings > Pages > Build and deployment > Source: GitHub Actions*.
+- The guides are tutorials. The reference stays in [features.md](../docs/features.md); the guides link to it instead of copying it.
+- The desktop app, the plugin and `httpc --help` link to the guide through a `GUIDE_URL` constant (`desktop/.../App.kt`, `intellij-plugin/.../Guide.kt`, `cli/.../Main.kt`). Check that the links work before each release.
+- The site documents the latest release; a page names the version it was written for where behavior changed. If old versions need their own docs, add versioned folders then (MkDocs `mike` is the usual tool, but it would add Python to a repository that needs only the JDK).
 
 ## Desktop screenshots
 
