@@ -17,6 +17,8 @@ unzip httpc-X.Y.Z.zip            # or: tar xf httpc-X.Y.Z.tar
 httpc-X.Y.Z/bin/httpc --list my-requests.http      # Windows: httpc-X.Y.Z\bin\httpc.bat
 ```
 
+**Homebrew** (macOS, Linux; needs Java 21): `brew install dan323/http-client/httpc`, and `brew install dan323/http-client/httpc-mcp` for the MCP server. **Scoop** (Windows): `scoop install https://raw.githubusercontent.com/dan323/http-client/master/packaging/scoop/httpc.json` (no automatic updates). Details: [packaging/README.md](../packaging/README.md).
+
 Add `httpc-<version>/bin` to your `PATH` to call `httpc` from anywhere. Nothing else is installed or changed. `httpc FILE --check --env NAME` checks a file without sending anything (handy in a pre-commit hook or a coding agent's loop). Options, exit codes and reports: [Command line](features.md#command-line) and [Run reports](features.md#run-reports).
 
 **In GitHub Actions**, download the asset of a release that has it and run it (replace `X.Y.Z`):
@@ -57,9 +59,9 @@ Run the installer for your OS and start "HTTP Client". The installers are built 
 
 ## Not done yet (follow-up options)
 
-Releases only attach files to GitHub; nothing is published to other channels. Possible next steps, each needing an account or a decision by the maintainer:
+Releases attach files to GitHub, and the command line and the MCP server are also in a Homebrew tap (see above). Possible next steps, each needing an account or a decision by the maintainer:
 
-- Homebrew tap or cask, Scoop bucket, winget manifest for the CLI and the desktop app.
+- A Scoop bucket (the manifests exist and install from the raw file), a winget manifest, and a Homebrew cask or Scoop manifest for the desktop app.
 - JetBrains Marketplace listing for the plugin (needs a vendor account, a signing certificate and a Marketplace token).
 - A GitHub Action wrapper (`uses: dan323/http-client@v1`) that downloads `httpc`.
 - An SDKMAN or Docker image of the CLI.
