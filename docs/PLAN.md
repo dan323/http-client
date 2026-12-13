@@ -1,7 +1,7 @@
 # Plan
 
 What is still missing, the tasks that deliver it, and the order to do them in.
-Done work (T1-T34, T25, the review fixes R1-R13 and the 1.0.0 checklist) is in [../CHANGELOG.md](../CHANGELOG.md), not here.
+Done work (T1-T34, the review fixes R1-R13 and the 1.0.0 checklist) is in [../CHANGELOG.md](../CHANGELOG.md), not here.
 Current state: [features.md](features.md); what differs from the JetBrains HTTP Client: [jetbrains-compatibility.md](jetbrains-compatibility.md); what was accepted as is: [known-limitations.md](known-limitations.md).
 
 ## 1. Open features
