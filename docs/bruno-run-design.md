@@ -39,7 +39,7 @@ Inside each folder: its subfolders first, then its own requests by `seq` (then b
 
 Today the converter visits subfolders by file name and ignores the `seq` in `folder.bru`, so it has to learn folder `seq`. How Bruno combines a folder's `seq` with its name (`sortByNameThenSequence`) still has to be read from its source before implementing.
 
-There is no `{{name.response...}}` chaining between Bruno requests, and Bruno's own ways of passing values on (scripts, `vars:post-response`) are not converted. A request that depends on them fails with an undefined variable.
+There is no `{{name.response...}}` chaining between Bruno requests, and Bruno's own ways of passing values on (scripts, `vars:post-response`) are not converted. A request that depends on them must not be sent with an older value: see [values that are not set](#values-that-are-not-set).
 
 ## 4. What cannot be converted
 
@@ -48,11 +48,23 @@ There is no `{{name.response...}}` chaining between Bruno requests, and Bruno's 
 | Left out | Examples | Default | With `--allow-partial` |
 |----------|----------|---------|------------------------|
 | Changes what is sent | pre-request script, unsupported authentication or body type, multi-line header value | **Not sent**, counted as failed | Sent without it, warning |
-| Only checks or reads the response | `tests`, post-response script, unsupported assertion | Sent, counted as **failed** (checks not run) | Sent, judged on what did run, warning |
+| Only checks the response | `tests`, post-response script, unsupported assertion | Sent, counted as **failed** (checks not run) | Sent, judged on what did run, warning |
 
 A script or test in `collection.bru` or `folder.bru` applies to every request below it.
 
 This needs warnings that carry their kind, where today they are only text. Two filters exist only because `convert-bruno` writes a file (the body must read back from `.http`, the header must fit one line); a run does not apply them, except that a header value with a line break stays refused.
+
+### Values that are not set
+
+A block that is left out may also set a variable for later requests. Leaving it out does not make that variable undefined: the environment, the collection or a folder may still give it an older value. So the names such a block can set become **stale** for the rest of the run:
+
+| Left-out block | Stale names |
+|----------------|-------------|
+| `vars:post-response` | The names it lists |
+| Script or `tests` whose only uses of `bru` are reads, and `bru.setVar` or `bru.setEnvVar` with a literal name | The names it sets |
+| Script or `tests` that uses `bru` in any other way, or calls `require` or `eval` | Every name, since what it sets cannot be known |
+
+A later request that uses a stale name, directly or through another variable's value, is **not sent** and counted as failed. With `--allow-partial` it is sent with the older value, and a warning names the variable. A name given with `--var` is never stale: the user has said what to send.
 
 ## 5. Output and reports
 
@@ -70,7 +82,7 @@ The report formats do not change:
 
 | Module | Change |
 |--------|--------|
-| `core` | `BrunoConverter`: warning kinds, a switch for the write-only filters, folder `seq` |
+| `core` | `BrunoConverter`: warning kinds, the names a left-out block can set, a switch for the write-only filters, folder `seq` |
 | `adapters` | `BrunoCollections.read`: run order and request paths; a Bruno `EnvironmentLocator` |
 | `cli` | `RunCollection.kt`; the printing and report code in `Main.kt` is shared, not copied |
 
@@ -85,6 +97,6 @@ Newer Bruno collections are YAML: `opencollection.yml` at the root, `folder.yml`
 
 ## 8. Decisions
 
-1. **Partial requests:** strict by default, as in section 4; `--allow-partial` relaxes it. A CI run must not pass on checks that did not run. The cost is that a collection full of `tests` blocks fails until the flag is given.
+1. **Partial requests:** strict by default, as in section 4; `--allow-partial` relaxes it. A CI run must not pass on checks that did not run, or send a value a script would have replaced. The cost is that a collection full of `tests` blocks fails until the flag is given.
 2. **OpenCollection:** later. T35b adds a dependency and more mapping, and waits until someone needs it.
 3. **Command name:** `httpc run <folder>`. The shorter `httpc <folder>` would leave no room for a different meaning of a folder later.
