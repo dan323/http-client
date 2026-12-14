@@ -144,6 +144,59 @@ class RunCollectionTest {
         assertEquals(emptyList(), received)
     }
 
+    @Test fun environmentValuesAreExpandedInAnyOrder() {
+        write("environments/chain.bru", "vars {\n  deep: {{middle}}/c\n  middle: {{host}}/b\n  host: http://127.0.0.1:${server.address.port}\n}\n")
+        request("a.bru", "A", 1, "{{deep}}")
+        val r = cli(dir.toString(), "--env", "chain")
+        assertEquals(0, r.code, r.err)
+        assertEquals(listOf("/b/c"), received)
+    }
+
+    @Test fun aRequestThatTurnsRedirectsOffStaysOffThem() {
+        server.createContext("/moved") { ex ->
+            ex.responseHeaders.add("Location", "/target")
+            ex.sendResponseHeaders(302, -1)
+            ex.close()
+        }
+        request("a.bru", "A", 1, "{{host}}/moved", "settings {\n  followRedirects: false\n  timeout: 5000\n}\n")
+        val r = cli(dir.toString(), "--env", "dev")
+        assertEquals(0, r.code, r.err)
+        assertContains(r.out, "HTTP 302")
+        assertEquals(emptyList(), received)
+    }
+
+    @Test fun aHeaderTheClientSetsItselfStopsTheRequest() {
+        request("a.bru", "A", 1, "{{host}}/a", "headers {\n  Host: virtual.example\n}\n")
+        request("b.bru", "B", 2, "{{host}}/b", "headers {\n  Connection: keep-alive\n}\n")
+        val r = cli(dir.toString(), "--env", "dev")
+        assertContains(r.err, "header 'Host' is controlled by the HTTP client")
+        assertEquals(listOf("/b"), received)
+    }
+
+    @Test fun aFailedSetupNeverWritesAReportOverACollectionFile() {
+        val a = request("a.bru", "A", 1, "{{host}}/a")
+        val before = Files.readString(a)
+        assertEquals(2, cli(dir.resolve("missing").toString(), "--report-json", a.toString()).code)
+        assertEquals(2, cli(dir.toString(), "--env", "nope", "--report-junit", dir.resolve("bruno.json").toString()).code)
+        assertEquals(before, Files.readString(a))
+    }
+
+    @Test fun anEnvironmentThatCannotBeReadSaysWhy() {
+        Files.write(dir.resolve("environments/bad.bru"), byteArrayOf(0xC3.toByte(), 0x28))
+        request("a.bru", "A", 1, "{{host}}/a")
+        val r = cli(dir.toString(), "--env", "bad")
+        assertEquals(1, r.code)
+        assertContains(r.err, "environments/bad.bru: larger than")
+    }
+
+    @Test fun aFullNameThatTwoRequestsShareSelectsNeither() {
+        request("a/b.bru", "b", 1, "{{host}}/inner")
+        request("root.bru", "a/b", 1, "{{host}}/outer")
+        assertEquals(1, cli(dir.toString(), "--env", "dev", "--request", "a/b").code)
+        assertEquals(0, cli(dir.toString(), "--env", "dev", "--request", "1").code)
+        assertEquals(listOf("/inner"), received)
+    }
+
     @Test fun badUsageAndProtectedFiles() {
         val a = request("a.bru", "A", 1, "{{host}}/a")
         assertEquals(2, cli().code)

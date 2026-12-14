@@ -319,11 +319,11 @@ For each request the output is the status line with timing, the response headers
 
 What cannot be converted is not passed over:
 
-- A request that would not be what Bruno sends (a pre-request script, an unsupported authentication or body type, a header or variable with a multi-line value) is **not sent** and fails.
+- A request that would not be what Bruno sends (a pre-request script, an unsupported authentication or body type, a header or variable with a multi-line value, a header such as `Host` that the client sets itself, `forwardAuthorizationHeader: false`) is **not sent** and fails.
 - A request whose response checks cannot run (`tests`, a post-response script, an unsupported assertion) is sent and fails.
 - A script, `tests` block or `vars:post-response` may set variables for later requests. The environment may still hold an older value, so a later request that uses such a variable is **not sent** and fails. The names are those of `vars:post-response` and of `bru.setVar` / `bru.setEnvVar` with a literal name; a script that uses `bru` in another way than that and reading, or that calls `require` or `eval`, makes every variable count. `--var` gives the value yourself.
 
-`--allow-partial` sends all of these, judges them on what did run and prints warnings. A request without a URL, or a file that cannot be read, fails either way.
+`--allow-partial` sends all of these, judges them on what did run and prints warnings. A request without a URL, or a request file that cannot be read, fails either way; a `collection.bru` or `folder.bru` that cannot be read is one of the things `--allow-partial` sends without. A request's `settings` are applied for redirects and the timeout.
 
 **Agents:** [`agent-skill/`](../agent-skill/README.md) is a Claude Code plugin with a skill that teaches a coding agent this format and `httpc` (the `--check` loop, exit codes, reports, what to ask before sending). Other agents can read its `SKILL.md`.
 

@@ -16,12 +16,17 @@ import java.nio.file.Path
 import java.text.Collator
 import java.util.Locale
 
-/** The environments of a collection, `environments/NAME.bru`; [root] is the collection folder, whatever file is asked for. */
+/**
+ * The environments of a collection, `environments/NAME.bru`; [root] is the collection folder, whatever file is asked for.
+ * A value that refers to other variables is not among them: [BrunoRunReader] makes it a file variable, so it is expanded.
+ */
 class BrunoEnvironmentLocator(private val root: Path) : EnvironmentLocator {
     override fun find(httpFile: Path): EnvironmentRepository? {
         val warnings = mutableListOf<String>()
         val found = BrunoCollections.environments(root, warnings)
-        return if (found.isEmpty()) null else EnvironmentRepository { found.map { it.environment } }
+        return if (found.isEmpty()) null else EnvironmentRepository {
+            found.map { it.environment.copy(variables = it.environment.variables.filterValues { value -> "{{" !in value }) }
+        }
     }
 }
 
@@ -35,6 +40,13 @@ object BrunoRunReader {
     /** The collection holding [folder]: itself or the nearest parent with `bruno.json`; null when there is none. */
     fun collectionOf(folder: Path): Path? =
         generateSequence(folder.toAbsolutePath().normalize()) { it.parent }.firstOrNull { BrunoCollections.isCollection(it) }
+
+    /** Why `environments/NAME.bru` of the collection is not an environment; null when it is one or there is no such file. */
+    fun environmentProblem(root: Path, name: String): String? {
+        val warnings = mutableListOf<String>()
+        if (BrunoCollections.environments(root, warnings).any { it.environment.name == name }) return null
+        return warnings.firstOrNull { it.startsWith("environments/$name.bru:") }
+    }
 
     /**
      * The requests of [folder] (inside the collection [root]) and its subfolders, with [environment] chosen: inside a

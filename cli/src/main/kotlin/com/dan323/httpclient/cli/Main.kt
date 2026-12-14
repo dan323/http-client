@@ -222,7 +222,7 @@ private fun sameFolderCaseInsensitiveName(a: Path, b: Path): Boolean {
 }
 
 /** Real path of the parent: the nearest existing ancestor resolved through symlinks, plus the not-yet-existing rest. */
-private fun realParent(p: Path): Path? {
+internal fun realParent(p: Path): Path? {
     val parent = p.toAbsolutePath().normalize().parent ?: return null
     var existing: Path = parent
     while (!Files.exists(existing)) existing = existing.parent ?: return parent

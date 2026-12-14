@@ -21,8 +21,8 @@ data class BrunoLosses(
 
     companion object {
         private val bru = Regex("""\bbru\b""")
-        private val read = Regex("""^\.(?:(?:get|has|is)[A-Za-z]*|sleep|cwd|interpolate)\s*\(""")
-        private val set = Regex("""^\.(?:setVar|setEnvVar)\s*\(\s*(?:"([^"\\\r\n]*)"|'([^'\\\r\n]*)')\s*,""")
+        private val read = Regex("""\.(?:(?:get|has|is)[A-Za-z]*|sleep|cwd|interpolate)\s*\(""")
+        private val set = Regex("""\.(?:setVar|setEnvVar)\s*\(\s*(?:"([^"\\\r\n]*)"|'([^'\\\r\n]*)')\s*,""")
         private val opaque = Regex("""\b(?:require|eval)\b""")
 
         /**
@@ -34,9 +34,10 @@ data class BrunoLosses(
             val names = mutableSetOf<String>()
             var unknown = opaque.containsMatchIn(script)
             for (use in bru.findAll(script)) {
-                val rest = script.substring(use.range.last + 1)
-                if (read.containsMatchIn(rest)) continue
-                val name = set.find(rest)?.let { it.groups[1] ?: it.groups[2] }?.value
+                // matched in place: copying the rest of the script for every use would be quadratic
+                val after = use.range.last + 1
+                if (read.matchesAt(script, after)) continue
+                val name = set.matchAt(script, after)?.let { it.groups[1] ?: it.groups[2] }?.value
                 if (name == null) unknown = true else names += name
             }
             return BrunoLosses(sets = names, setsUnknown = unknown)

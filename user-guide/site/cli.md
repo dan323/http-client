@@ -103,8 +103,8 @@ To let a coding agent do this for you, see [Coding agents]({{ '/agents/' | relat
 ## 6. Run a Bruno collection
 
 1. List the requests of a folder with `bruno.json`: `httpc run my-collection --list`.
-2. Run them: `httpc run my-collection --env dev`. A folder inside the collection runs only that folder.
-3. A request that uses something `httpc` cannot convert, such as a script, fails and may not be sent; the message says why. Add `--allow-partial` to send what could be converted, or `--var NAME=VALUE` to give a value a script would have set.
+2. Run them: `httpc run my-collection --env dev`. A folder inside the collection runs that folder and its subfolders.
+3. A request that uses something `httpc` cannot convert, such as a script, fails and may not be sent; the message says why. Add `--allow-partial` to send what could be converted. When only a later request is refused, because it uses a value a script would have set, `--var NAME=VALUE` can give that value instead.
 
 The full rules are in the [feature reference](https://github.com/dan323/http-client/blob/master/docs/features.md#command-line).
 

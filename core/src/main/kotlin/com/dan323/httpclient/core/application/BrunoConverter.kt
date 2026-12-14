@@ -135,6 +135,7 @@ object BrunoConverter {
         warnings += checks
         val blocks = reportOtherBlocks(file, warnings)
         val sendable = if (forFile) writableHeaders(headers, warnings) else losing { sendableHeaders(headers, it) }
+        val options = if (forFile) emptyMap() else losing { options(file.block("settings"), it) }
         val written = writableAssertions(assertions, checks)
         warnings += checks.filter { it !in warnings }
         val template = RequestTemplate(
@@ -142,6 +143,7 @@ object BrunoConverter {
             method = methodBlock.name.uppercase(),
             url = url,
             headers = sendable,
+            settings = options,
             body = body,
             fileVariables = referencesLast(writableVariables(inherited.variables + ownVariables, warnings)),
             assertions = written,
@@ -189,7 +191,27 @@ object BrunoConverter {
 
     /** Only a line break cannot be sent: a `.http` file is not involved. */
     private fun sendableHeaders(headers: List<Header>, warnings: MutableList<String>) = headers.filter { h ->
-        (h.name.isOneLine() && h.value.isOneLine()).also { if (!it) warnings += "header '${h.name.firstLine()}' holds a line break; it is not sent" }
+        (h.name.isOneLine() && h.value.isOneLine()).also {
+            if (!it) warnings += "header '${h.name.firstLine()}' holds a line break; it is not sent"
+            else if (changesWhenDropped(h)) warnings += HttpLineSyntax.clientControlledHeaderMessage(h.name)
+        }
+    }
+
+    /** A header the client sets itself changes nothing when it says what the client does anyway. */
+    private fun changesWhenDropped(h: Header) = HttpLineSyntax.isClientControlledHeader(h.name) && when (h.name.trim().lowercase()) {
+        "content-length" -> false
+        "connection" -> !h.value.trim().equals("keep-alive", ignoreCase = true)
+        else -> true
+    }
+
+    /** The request's `settings` block as `.http` settings: redirects and the timeout (in milliseconds, 0 and `inherit` mean none). */
+    private fun options(block: BruBlock?, warnings: MutableList<String>): Map<String, String> {
+        val given = block?.entries().orEmpty().filter { it.enabled }.associate { it.key to it.value }
+        if (given["forwardAuthorizationHeader"] == "false") warnings += "setting 'forwardAuthorizationHeader: false' is not converted"
+        return buildMap {
+            if (given["followRedirects"] == "false" || given["maxRedirects"] == "0") put("no-redirect", "true")
+            given["timeout"]?.toLongOrNull()?.takeIf { it > 0 }?.let { put("timeout", "${it}ms") }
+        }
     }
 
     private fun writableHeaders(headers: List<Header>, warnings: MutableList<String>) = headers.filter { h ->

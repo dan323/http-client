@@ -39,20 +39,20 @@ internal fun runCollection(args: List<String>, out: PrintStream, err: PrintStrea
 }
 
 private fun execute(opts: Options, out: PrintStream, err: PrintStream, writer: ReportWriter, outputWriter: OutputWriter): Int {
+    // before anything can fail: a failure writes the reports too
+    listOfNotNull(opts.reportJson, opts.reportJunit, opts.output).firstOrNull(::isCollectionFile)?.let {
+        err.println("httpc: would overwrite the collection file $it")
+        return 2
+    }
     if (!Files.isDirectory(opts.file)) return failWithReport(opts, err, writer, "No such folder: ${opts.file}")
     val root = BrunoRunReader.collectionOf(opts.file)
         ?: return failWithReport(opts, err, writer, "${opts.file} is not in a Bruno collection (no bruno.json)")
-    for (target in listOfNotNull(opts.reportJson, opts.reportJunit, opts.output)) {
-        if (isCollectionFile(root, target)) {
-            err.println("httpc: would overwrite the collection file $target")
-            return 2
-        }
-    }
     val variables = try {
         EnvironmentChoice.of(opts.env).resolve(BrunoEnvironmentLocator(root), root)?.variables.orEmpty() + opts.vars
     } catch (e: UnknownEnvironmentException) {
         // the shared message speaks of http-client.env.json, which a collection does not use
-        val message = e.message.orEmpty().replace("no http-client.env.json found", "the collection has no environments")
+        val message = opts.env?.let { BrunoRunReader.environmentProblem(root, it) }
+            ?: e.message.orEmpty().replace("no http-client.env.json found", "the collection has no environments")
         return failWithReport(opts, err, writer, message)
     }
 
@@ -66,7 +66,7 @@ private fun execute(opts: Options, out: PrintStream, err: PrintStream, writer: R
     }
 
     val selected = select(run.requests, opts.request)
-        ?: return failWithReport(opts, err, writer, "No such request: ${opts.request}")
+        ?: return failWithReport(opts, err, writer, "No such request, or several of that name: ${opts.request}")
     if (opts.output != null && selected.size != 1) {
         err.println("httpc: --output needs exactly one selected request (${selected.size} would run); pick one with --request")
         return 2
@@ -104,14 +104,17 @@ private fun execute(opts: Options, out: PrintStream, err: PrintStream, writer: R
 /** By full path name, else by the bare name when only one request has it, else by 1-based index; all without a selector. */
 private fun select(requests: List<BrunoRunRequest>, selector: String?): List<BrunoRunRequest>? {
     if (selector == null) return requests
-    requests.firstOrNull { it.name == selector }?.let { return listOf(it) }
+    // a name with a `/` in it can make two full names alike
+    val exact = requests.filter { it.name == selector }
+    if (exact.isNotEmpty()) return exact.takeIf { it.size == 1 }
     val bare = requests.filter { it.shortName == selector }
     if (bare.isNotEmpty()) return bare.takeIf { it.size == 1 }
     return selector.toIntOrNull()?.let { requests.getOrNull(it - 1) }?.let(::listOf)
 }
 
-private fun isCollectionFile(root: Path, target: Path): Boolean {
-    val file = target.toAbsolutePath().normalize()
-    val name = file.fileName?.toString().orEmpty()
-    return file.startsWith(root) && (name.endsWith(".bru", ignoreCase = true) || name.equals("bruno.json", ignoreCase = true))
+/** A `.bru` file or `bruno.json` in any collection, also one reached through a linked folder. */
+private fun isCollectionFile(target: Path): Boolean {
+    val name = target.fileName?.toString().orEmpty()
+    if (!name.endsWith(".bru", ignoreCase = true) && !name.equals("bruno.json", ignoreCase = true)) return false
+    return realParent(target)?.let(BrunoRunReader::collectionOf) != null
 }
