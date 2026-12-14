@@ -73,6 +73,9 @@ internal object FailureScrubber {
             val enc = URLEncoder.encode(value, Charsets.UTF_8)
             add(enc, name.trim())
             add(enc.replace("+", "%20"), name.trim())
+            // as an encoded URL holds it: in a query (split at `&`) or in a path (split at `/`)
+            add(value.split('&').joinToString("&", transform = UrlEncoding::component), name.trim())
+            add(UrlEncoding.path(value), name.trim())
         }
         return if (forms.isEmpty()) null else Automaton(forms)
     }

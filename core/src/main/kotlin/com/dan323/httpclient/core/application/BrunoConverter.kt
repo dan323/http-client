@@ -2,6 +2,7 @@ package com.dan323.httpclient.core.application
 
 import com.dan323.httpclient.core.domain.Body
 import com.dan323.httpclient.core.domain.Environment
+import com.dan323.httpclient.core.domain.FormField
 import com.dan323.httpclient.core.domain.Header
 import com.dan323.httpclient.core.domain.Part
 import com.dan323.httpclient.core.domain.PartContent
@@ -114,7 +115,7 @@ object BrunoConverter {
         val declared = headers.toList()
         // an empty body and where a file is looked for do not change what is sent
         val converted = losing({ it.startsWith("body is declared but") || "relative to the collection root" in it }) {
-            body(settings["body"], file, headers, it, if (forFile) rootPrefix else "")
+            body(settings["body"], file, headers, it, if (forFile) rootPrefix else "", forFile)
         }
         // that warning is about the written file; a run reads the files from the collection itself
         if (!forFile) warnings.removeAll { "relative to the collection root" in it }
@@ -134,8 +135,9 @@ object BrunoConverter {
         val assertions = assertions(file.block("assert"), checks)
         warnings += checks
         val blocks = reportOtherBlocks(file, warnings)
-        val sendable = if (forFile) writableHeaders(headers, warnings) else losing { sendableHeaders(headers, it) }
-        val options = if (forFile) emptyMap() else losing { options(file.block("settings"), it) }
+        val sendable = if (forFile) writableHeaders(headers, warnings) else losing { sendableHeaders(headers, body, it) }
+        val runSettings = if (forFile) emptyMap() else
+            file.block("settings")?.entries().orEmpty().filter { it.enabled }.associate { it.key to it.value }
         val written = writableAssertions(assertions, checks)
         warnings += checks.filter { it !in warnings }
         val template = RequestTemplate(
@@ -143,10 +145,13 @@ object BrunoConverter {
             method = methodBlock.name.uppercase(),
             url = url,
             headers = sendable,
-            settings = options,
+            settings = options(runSettings),
             body = body,
             fileVariables = referencesLast(writableVariables(inherited.variables + ownVariables, warnings)),
             assertions = written,
+            encodeUrl = runSettings["encodeUrl"] == "true",
+            // Bruno's own limit when none is set
+            maxRedirects = if (forFile) null else runSettings["maxRedirects"]?.toIntOrNull()?.takeIf { it >= 0 } ?: 5,
         )
         val losses = inherited.losses + blocks + BrunoLosses(differently, checks)
         // a request line needs a URL: without one the whole .http file would not parse
@@ -189,29 +194,42 @@ object BrunoConverter {
         return losses
     }
 
-    /** Only a line break cannot be sent: a `.http` file is not involved. */
-    private fun sendableHeaders(headers: List<Header>, warnings: MutableList<String>) = headers.filter { h ->
-        (h.name.isOneLine() && h.value.isOneLine()).also {
-            if (!it) warnings += "header '${h.name.firstLine()}' holds a line break; it is not sent"
-            else if (changesWhenDropped(h)) warnings += HttpLineSyntax.clientControlledHeaderMessage(h.name)
+    /** Headers that can be sent as Bruno sends them; a `.http` file is not involved. */
+    private fun sendableHeaders(headers: List<Header>, body: Body?, warnings: MutableList<String>) = headers.filter { h ->
+        when {
+            !h.name.isOneLine() || !h.value.isOneLine() -> {
+                warnings += "header '${h.name.firstLine()}' holds a line break; it is not sent"
+                false
+            }
+            "{{" in h.name -> {
+                warnings += "header '${h.name}' has a variable in its name, which is not expanded; it is not sent"
+                false
+            }
+            else -> {
+                if (changesWhenDropped(h, body)) warnings += HttpLineSyntax.clientControlledHeaderMessage(h.name)
+                true
+            }
         }
     }
 
     /** A header the client sets itself changes nothing when it says what the client does anyway. */
-    private fun changesWhenDropped(h: Header) = HttpLineSyntax.isClientControlledHeader(h.name) && when (h.name.trim().lowercase()) {
-        "content-length" -> false
+    private fun changesWhenDropped(h: Header, body: Body?) = HttpLineSyntax.isClientControlledHeader(h.name) && when (h.name.trim().lowercase()) {
+        "content-length" -> h.value.trim().toIntOrNull().let { it == null || it != knownLength(body) }
         "connection" -> !h.value.trim().equals("keep-alive", ignoreCase = true)
         else -> true
     }
 
-    /** The request's `settings` block as `.http` settings: redirects and the timeout (in milliseconds, 0 and `inherit` mean none). */
-    private fun options(block: BruBlock?, warnings: MutableList<String>): Map<String, String> {
-        val given = block?.entries().orEmpty().filter { it.enabled }.associate { it.key to it.value }
-        if (given["forwardAuthorizationHeader"] == "false") warnings += "setting 'forwardAuthorizationHeader: false' is not converted"
-        return buildMap {
-            if (given["followRedirects"] == "false" || given["maxRedirects"] == "0") put("no-redirect", "true")
-            given["timeout"]?.toLongOrNull()?.takeIf { it > 0 }?.let { put("timeout", "${it}ms") }
-        }
+    /** The bytes [body] will have, when that is known before variables and files are read. */
+    private fun knownLength(body: Body?): Int? = when {
+        body == null -> 0
+        body is Body.Text && "{{" !in body.content -> body.content.toByteArray().size
+        else -> null
+    }
+
+    /** The redirect and timeout settings as `.http` settings (timeout in milliseconds, 0 and `inherit` mean none). */
+    private fun options(given: Map<String, String>): Map<String, String> = buildMap {
+        if (given["followRedirects"] == "false" || given["maxRedirects"] == "0") put("no-redirect", "true")
+        given["timeout"]?.toLongOrNull()?.takeIf { it > 0 }?.let { put("timeout", "${it}ms") }
     }
 
     private fun writableHeaders(headers: List<Header>, warnings: MutableList<String>) = headers.filter { h ->
@@ -314,7 +332,14 @@ object BrunoConverter {
     private fun queryHas(url: String, key: String) =
         url.substringAfter('?', "").substringBefore('#').split('&').any { it.substringBefore('=') == key }
 
-    private fun body(kind: String?, file: BruFile, headers: MutableList<Header>, warnings: MutableList<String>, rootPrefix: String): Body? {
+    private fun body(
+        kind: String?,
+        file: BruFile,
+        headers: MutableList<Header>,
+        warnings: MutableList<String>,
+        rootPrefix: String,
+        forFile: Boolean,
+    ): Body? {
         fun ensureType(type: String) {
             if (headers.none { it.name.equals("Content-Type", ignoreCase = true) }) headers += Header("Content-Type", type)
         }
@@ -327,7 +352,9 @@ object BrunoConverter {
                 val fields = file.block("body:form-urlencoded")?.entries().orEmpty().filter { it.enabled }.singleLine("form field", warnings)
                 if (fields.isEmpty()) null else {
                     ensureType("application/x-www-form-urlencoded")
-                    Body.Text(fields.joinToString("&") { "${it.key}=${fix(it.value)}" })
+                    // a run encodes the fields once their variables are known; a .http file sends its text as written
+                    if (forFile) Body.Text(fields.joinToString("&") { "${it.key}=${fix(it.value)}" })
+                    else Body.Form(fields.map { FormField(it.key, fix(it.value)) })
                 }
             }
             "multipartForm" -> multipart(file, headers, warnings, rootPrefix)

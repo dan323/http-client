@@ -19,15 +19,22 @@ import java.util.Locale
 /**
  * The environments of a collection, `environments/NAME.bru`; [root] is the collection folder, whatever file is asked for.
  * A value that refers to other variables is not among them: [BrunoRunReader] makes it a file variable, so it is expanded.
+ * The files are read once, so that one run does not mix two versions of an environment.
  */
 class BrunoEnvironmentLocator(private val root: Path) : EnvironmentLocator {
-    override fun find(httpFile: Path): EnvironmentRepository? {
-        val warnings = mutableListOf<String>()
-        val found = BrunoCollections.environments(root, warnings)
-        return if (found.isEmpty()) null else EnvironmentRepository {
+    private val warnings = mutableListOf<String>()
+    private val found by lazy { BrunoCollections.environments(root, warnings) }
+
+    override fun find(httpFile: Path): EnvironmentRepository? =
+        if (found.isEmpty()) null else EnvironmentRepository {
             found.map { it.environment.copy(variables = it.environment.variables.filterValues { value -> "{{" !in value }) }
         }
-    }
+
+    internal fun environment(name: String) = found.firstOrNull { it.environment.name == name }
+
+    /** Why `environments/NAME.bru` of the collection is not an environment; null when it is one or there is no such file. */
+    fun problem(name: String): String? =
+        if (environment(name) != null) null else warnings.firstOrNull { it.startsWith("environments/$name.bru:") }
 }
 
 /** The requests of a collection folder in the order Bruno runs them, and what to tell the user about reading them. */
@@ -41,23 +48,21 @@ object BrunoRunReader {
     fun collectionOf(folder: Path): Path? =
         generateSequence(folder.toAbsolutePath().normalize()) { it.parent }.firstOrNull { BrunoCollections.isCollection(it) }
 
-    /** Why `environments/NAME.bru` of the collection is not an environment; null when it is one or there is no such file. */
-    fun environmentProblem(root: Path, name: String): String? {
-        val warnings = mutableListOf<String>()
-        if (BrunoCollections.environments(root, warnings).any { it.environment.name == name }) return null
-        return warnings.firstOrNull { it.startsWith("environments/$name.bru:") }
-    }
-
     /**
      * The requests of [folder] (inside the collection [root]) and its subfolders, with [environment] chosen: inside a
      * folder its subfolders come first, then its requests by `seq`. A request that cannot be read is in the list too,
      * as one that cannot be sent, so a run never passes over it silently.
      */
-    fun read(root: Path, folder: Path, environment: String?): BrunoRun {
+    fun read(
+        root: Path,
+        folder: Path,
+        environment: String?,
+        environments: BrunoEnvironmentLocator = BrunoEnvironmentLocator(root),
+    ): BrunoRun {
         val top = root.toAbsolutePath().normalize()
         val wanted = top.relativize(folder.toAbsolutePath().normalize()).joinToString("/") { it.toString() }
         val warnings = mutableListOf<String>()
-        val chosen = environment?.let { name -> BrunoCollections.environments(top, mutableListOf()).firstOrNull { it.environment.name == name } }
+        val chosen = environment?.let(environments::environment)
         chosen?.let { env ->
             val shown = "environments/${env.environment.name}.bru"
             warnings += env.warnings.map { "$shown: $it" }

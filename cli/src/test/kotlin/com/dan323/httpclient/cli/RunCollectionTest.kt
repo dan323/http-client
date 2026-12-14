@@ -197,6 +197,65 @@ class RunCollectionTest {
         assertEquals(listOf("/inner"), received)
     }
 
+    @Test fun formFieldsAreEncodedAfterTheirVariablesAreFilledIn() {
+        val bodies = mutableListOf<String>()
+        server.createContext("/form") { ex ->
+            bodies += ex.requestHeaders.getFirst("Content-Type") + " " + ex.requestBody.readBytes().decodeToString()
+            ex.sendResponseHeaders(204, -1)
+            ex.close()
+        }
+        write("a.bru", "meta {\n  name: A\n}\n\npost {\n  url: {{host}}/form\n  body: formUrlEncoded\n  auth: none\n}\n\n" +
+            "body:form-urlencoded {\n  q: x&y=z\n  p: {{password}}\n}\n")
+        val r = cli(dir.toString(), "--env", "dev", "--var", "password=a+b c")
+        assertEquals(0, r.code, r.err)
+        assertEquals(listOf("application/x-www-form-urlencoded q=x%26y%3Dz&p=a%2Bb+c"), bodies)
+    }
+
+    @Test fun encodeUrlEncodesPathAndQueryAsBrunoDoes() {
+        request("a.bru", "A", 1, "{{host}}/a%20b/{{part}}?q=a%20b&r=(1)", "settings {\n  encodeUrl: true\n}\n")
+        request("b.bru", "B", 2, "{{host}}/c?q=a%20b", "settings {\n  encodeUrl: false\n}\n")
+        val r = cli(dir.toString(), "--env", "dev", "--var", "part=x y")
+        assertEquals(0, r.code, r.err)
+        assertEquals(listOf("/a%20b/x%20y?q=a%2520b&r=(1)", "/c?q=a%20b session=1"), received)
+    }
+
+    @Test fun redirectsStopAtTheLimitWithTheRedirectAsTheAnswer() {
+        server.createContext("/loop") { ex ->
+            val n = ex.requestURI.path.substringAfterLast('/').toInt()
+            synchronized(received) { received += "/loop/$n" }
+            ex.responseHeaders.add("Location", "/loop/${n + 1}")
+            ex.sendResponseHeaders(302, -1)
+            ex.close()
+        }
+        request("a.bru", "A", 1, "{{host}}/loop/0", "settings {\n  maxRedirects: 1\n}\n")
+        val one = cli(dir.toString(), "--env", "dev")
+        assertEquals(0, one.code, one.err)
+        assertContains(one.out, "HTTP 302")
+        assertEquals(listOf("/loop/0", "/loop/1"), received)
+
+        received.clear()
+        request("a.bru", "A", 1, "{{host}}/loop/0")
+        assertEquals(0, cli(dir.toString(), "--env", "dev").code)
+        assertEquals(6, received.size)
+    }
+
+    @Test fun theSettingsBrunoWritesIntoANewRequestDoNotStopIt() {
+        request("a.bru", "A", 1, "{{host}}/a", "settings {\n  encodeUrl: true\n  forwardAuthorizationHeader: false\n  timeout: 0\n}\n")
+        val r = cli(dir.toString(), "--env", "dev")
+        assertEquals(0, r.code, r.err)
+        assertEquals(listOf("/a"), received)
+    }
+
+    @Test fun aHeaderThatWouldBeSentDifferentlyStopsTheRequest() {
+        request("a.bru", "A", 1, "{{host}}/a", "headers {\n  {{who}}: value\n}\n")
+        request("b.bru", "B", 2, "{{host}}/b", "headers {\n  Content-Length: 2\n}\n")
+        request("c.bru", "C", 3, "{{host}}/c", "headers {\n  Content-Length: 0\n}\n")
+        val r = cli(dir.toString(), "--env", "dev")
+        assertContains(r.err, "header '{{who}}' has a variable in its name")
+        assertContains(r.err, "header 'Content-Length' is controlled by the HTTP client")
+        assertEquals(listOf("/c"), received)
+    }
+
     @Test fun badUsageAndProtectedFiles() {
         val a = request("a.bru", "A", 1, "{{host}}/a")
         assertEquals(2, cli().code)

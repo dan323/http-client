@@ -47,16 +47,17 @@ private fun execute(opts: Options, out: PrintStream, err: PrintStream, writer: R
     if (!Files.isDirectory(opts.file)) return failWithReport(opts, err, writer, "No such folder: ${opts.file}")
     val root = BrunoRunReader.collectionOf(opts.file)
         ?: return failWithReport(opts, err, writer, "${opts.file} is not in a Bruno collection (no bruno.json)")
+    val environments = BrunoEnvironmentLocator(root)
     val variables = try {
-        EnvironmentChoice.of(opts.env).resolve(BrunoEnvironmentLocator(root), root)?.variables.orEmpty() + opts.vars
+        EnvironmentChoice.of(opts.env).resolve(environments, root)?.variables.orEmpty() + opts.vars
     } catch (e: UnknownEnvironmentException) {
         // the shared message speaks of http-client.env.json, which a collection does not use
-        val message = opts.env?.let { BrunoRunReader.environmentProblem(root, it) }
+        val message = opts.env?.let { environments.problem(it) }
             ?: e.message.orEmpty().replace("no http-client.env.json found", "the collection has no environments")
         return failWithReport(opts, err, writer, message)
     }
 
-    val run = BrunoRunReader.read(root, opts.file, opts.env)
+    val run = BrunoRunReader.read(root, opts.file, opts.env, environments)
     run.warnings.forEach { err.println("warning: $it") }
     if (run.requests.isEmpty()) return failWithReport(opts, err, writer, "No requests in ${opts.file}")
 

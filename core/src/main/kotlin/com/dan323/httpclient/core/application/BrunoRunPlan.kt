@@ -60,6 +60,7 @@ object BrunoRunPlan {
         when (val body = t.body) {
             is Body.Text -> texts += body.content
             is Body.FromFile -> texts += body.path
+            is Body.Form -> body.fields.forEach { texts += it.name; texts += it.value }
             is Body.Multipart -> body.parts.forEach { part ->
                 part.headers.forEach { texts += it.value }
                 texts += when (val c = part.content) { is PartContent.Text -> c.content; is PartContent.File -> c.path }

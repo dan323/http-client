@@ -53,7 +53,8 @@ class RedirectFollower(
             total += response.durationMillis
             if (useJar) cookies.store(sent.url, response.headers)
             val next = if (follow) redirectTarget(current, response) else null
-            if (next == null) return response.copy(durationMillis = total)
+            val limit = request.options.maxRedirects
+            if (next == null || (limit != null && hops >= limit)) return response.copy(durationMillis = total)
             if (++hops > MAX_REDIRECTS) throw IllegalStateException("Too many redirects (more than $MAX_REDIRECTS)")
             current = next
         }
