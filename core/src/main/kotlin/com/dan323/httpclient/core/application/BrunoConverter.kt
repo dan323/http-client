@@ -15,8 +15,12 @@ data class BrunoRequest(
     val template: RequestTemplate,
     val sequence: Int,
     val warnings: List<String>,
-    /** False when the request cannot be written to a `.http` file at all; [warnings] says why. */
+    /** False when the request cannot be converted at all; [warnings] says why. */
     val converted: Boolean = true,
+    /** What a run of this request has to take into account, from its own file and from the settings it inherits. */
+    val losses: BrunoLosses = BrunoLosses(),
+    /** The name as written in Bruno (the template's name has its spaces replaced, as a `.http` file needs). */
+    val name: String = template.name.orEmpty(),
 )
 
 /**
@@ -29,6 +33,10 @@ data class BrunoSettings(
     val authSet: Boolean = false,
     val variables: Map<String, String> = emptyMap(),
     val warnings: List<String> = emptyList(),
+    /** What is lost for every request below. */
+    val losses: BrunoLosses = BrunoLosses(),
+    /** Why the authentication of this level cannot be applied: it matters only to a request that inherits it. */
+    val authLoss: List<String> = emptyList(),
 ) {
     /** The settings seen by a request or sub-folder of this level: [child] wins over this by header name, auth and variable name. */
     fun then(child: BrunoSettings) = BrunoSettings(
@@ -36,11 +44,21 @@ data class BrunoSettings(
         auth = if (child.authSet) child.auth else auth,
         authSet = authSet || child.authSet,
         variables = variables + child.variables,
+        losses = losses + child.losses,
+        authLoss = if (child.authSet) child.authLoss else authLoss,
     )
 }
 
-/** An environment from `an environment file`; [secrets] are the names listed in `vars:secret` (Bruno keeps their values outside the file). */
-data class BrunoEnvironment(val environment: Environment, val secrets: List<String>, val warnings: List<String> = emptyList())
+/**
+ * An environment from `an environment file`; [secrets] are the names listed in `vars:secret` (Bruno keeps their values
+ * outside the file) and [omitted] the variables whose value could not be converted.
+ */
+data class BrunoEnvironment(
+    val environment: Environment,
+    val secrets: List<String>,
+    val warnings: List<String> = emptyList(),
+    val omitted: List<String> = emptyList(),
+)
 
 /** Converts the text of Bruno `.bru` files into [RequestTemplate]s and [Environment]s. Pure text work, no I/O. */
 object BrunoConverter {
@@ -58,12 +76,29 @@ object BrunoConverter {
      * root, a `.http` file from its own folder, so a request converted into a subfolder needs `../` for each level.
      * [inherited] are the settings of the collection and the folders above: their headers are added unless the request
      * sets the same header, `auth: inherit` takes their authentication, their variables become file variables.
+     * With [forFile] false the request is converted to be run, not written: what only a `.http` file cannot hold
+     * (a body it would read differently, a header name it would read as something else) is kept.
      */
-    fun request(text: String, fallbackName: String, rootPrefix: String = "", inherited: BrunoSettings = BrunoSettings()): BrunoRequest {
+    fun request(
+        text: String,
+        fallbackName: String,
+        rootPrefix: String = "",
+        inherited: BrunoSettings = BrunoSettings(),
+        forFile: Boolean = true,
+    ): BrunoRequest {
         val file = BruParser.parse(text)
         val warnings = file.problems.map { "malformed block: $it" }.toMutableList()
+        val differently = warnings.toMutableList()
+        /** Runs [convert] and counts what it warns about as sent differently, unless [harmless]. */
+        fun <T> losing(harmless: (String) -> Boolean = { false }, convert: (MutableList<String>) -> T): T {
+            val found = mutableListOf<String>()
+            val result = convert(found)
+            warnings += found
+            differently += found.filterNot(harmless)
+            return result
+        }
         val methodBlock = file.blocks.firstOrNull { it.name in methods }
-            ?: return notConverted(RequestTemplate(fallbackName, "GET", ""), 0, warnings, "no request block (get, post, ...) found")
+            ?: return notConverted(RequestTemplate(fallbackName, "GET", ""), 0, warnings, "no request block (get, post, ...) found", inherited.losses, fallbackName)
         val meta = file.block("meta")?.entries().orEmpty()
         val name = meta.firstOrNull { it.key == "name" }?.value?.ifBlank { null } ?: fallbackName
         val sequence = meta.firstOrNull { it.key == "seq" }?.value?.toIntOrNull() ?: 0
@@ -72,46 +107,72 @@ object BrunoConverter {
 
         val settings = methodBlock.entries().associate { it.key to it.value }
         var url = fix(settings["url"].orEmpty())
-        url = withParams(url, file, warnings)
+        url = losing({ "does not occur in the URL" in it }) { withParams(url, file, it) }
 
-        val own = file.block("headers")?.entries().orEmpty().filter { it.enabled }.singleLine("header", warnings).map { Header(it.key, fix(it.value)) }
+        val own = losing { found -> file.block("headers")?.entries().orEmpty().filter { it.enabled }.singleLine("header", found) }.map { Header(it.key, fix(it.value)) }
         val headers = (inherited.headers.filter { h -> own.none { it.name.equals(h.name, ignoreCase = true) } } + own).toMutableList()
         val declared = headers.toList()
-        val body = body(settings["body"], file, headers, warnings, rootPrefix).takeIf { readsBack(headers.filter(::fitsHeaderLine), it, warnings) }
+        // an empty body and where a file is looked for do not change what is sent
+        val converted = losing({ it.startsWith("body is declared but") || "relative to the collection root" in it }) {
+            body(settings["body"], file, headers, it, if (forFile) rootPrefix else "")
+        }
+        // that warning is about the written file; a run reads the files from the collection itself
+        if (!forFile) warnings.removeAll { "relative to the collection root" in it }
+        val body = converted.takeIf { !forFile || readsBack(headers.filter(::fitsHeaderLine), it, warnings) }
         // a dropped body must not leave the Content-Type that was added for it
         if (body == null) { headers.clear(); headers.addAll(declared) }
         if (settings["auth"] == "inherit") {
             // a request that sets Authorization itself keeps it (as for every other header)
             if (headers.none { it.name.equals("Authorization", ignoreCase = true) }) inherited.auth?.let { headers += it }
         }
-        else authHeader(settings["auth"], file, warnings)?.let { headers += it }
-        val ownVariables = file.block("vars:pre-request")?.entries().orEmpty().filter { it.enabled }.singleLine("variable", warnings).associate { it.key to fix(it.value) }
+        else losing { authHeader(settings["auth"], file, it) }?.let { headers += it }
+        if (settings["auth"] == "inherit" && headers.none { it.name.equals("Authorization", ignoreCase = true) }) differently += inherited.authLoss
+        val ownVariables = losing { found -> file.block("vars:pre-request")?.entries().orEmpty().filter { it.enabled }.singleLine("variable", found) }
+            .associate { it.key to fix(it.value) }
 
-        val assertions = assertions(file.block("assert"), warnings)
-        reportOtherBlocks(file, warnings)
+        val checks = mutableListOf<String>()
+        val assertions = assertions(file.block("assert"), checks)
+        warnings += checks
+        val blocks = reportOtherBlocks(file, warnings)
+        val sendable = if (forFile) writableHeaders(headers, warnings) else losing { sendableHeaders(headers, it) }
+        val written = writableAssertions(assertions, checks)
+        warnings += checks.filter { it !in warnings }
         val template = RequestTemplate(
             name = name.trim().replace(Regex("\\s+"), "-"),
             method = methodBlock.name.uppercase(),
             url = url,
-            headers = writableHeaders(headers, warnings),
+            headers = sendable,
             body = body,
             fileVariables = referencesLast(writableVariables(inherited.variables + ownVariables, warnings)),
-            assertions = writableAssertions(assertions, warnings),
+            assertions = written,
         )
+        val losses = inherited.losses + blocks + BrunoLosses(differently, checks)
         // a request line needs a URL: without one the whole .http file would not parse
         val problem = when {
             settings["url"].isNullOrBlank() -> "there is no URL"
             !url.isOneLine() -> "the URL has a multi-line value"
-            url.startsWith("HTTP/") -> "the URL reads as an HTTP version"
-            else -> return BrunoRequest(template, sequence, warnings)
+            forFile && url.startsWith("HTTP/") -> "the URL reads as an HTTP version"
+            else -> return BrunoRequest(template, sequence, warnings, losses = losses, name = name.trim())
         }
-        return notConverted(template.copy(url = ""), sequence, warnings, problem)
+        return notConverted(template.copy(url = ""), sequence, warnings, problem, losses, name.trim())
     }
 
-    private fun notConverted(template: RequestTemplate, sequence: Int, warnings: List<String>, reason: String) =
-        BrunoRequest(template, sequence, warnings + "$reason; the request is not converted", converted = false)
+    private fun notConverted(template: RequestTemplate, sequence: Int, warnings: List<String>, reason: String, losses: BrunoLosses, name: String) =
+        BrunoRequest(template, sequence, warnings + "$reason; the request is not converted", converted = false, losses = losses, name = name)
 
-    private fun reportOtherBlocks(file: BruFile, warnings: MutableList<String>) {
+    private fun isScript(block: BruBlock) = block.name.startsWith("script:") || block.name == "tests"
+
+    /** What a left-out script, `tests` or `vars:post-response` block means for a run. */
+    private fun blockLosses(block: BruBlock, message: String): BrunoLosses = when {
+        block.name == "script:pre-request" -> BrunoLosses.ofScript(block.text()) + BrunoLosses(sentDifferently = listOf(message))
+        isScript(block) -> BrunoLosses.ofScript(block.text()) + BrunoLosses(checksNotRun = listOf(message))
+        block.name == "vars:post-response" ->
+            BrunoLosses(sets = block.entries().filter { it.enabled }.map { it.key.removePrefix("@") }.toSet())
+        else -> BrunoLosses()
+    }
+
+    private fun reportOtherBlocks(file: BruFile, warnings: MutableList<String>): BrunoLosses {
+        var losses = BrunoLosses()
         for (block in file.blocks) {
             if (block.name in quiet || block.name in methods || block.name == "vars:pre-request") continue
             warnings += when {
@@ -121,7 +182,14 @@ object BrunoConverter {
                 block.name.startsWith("body:") -> "body '${block.name}' is not converted"
                 else -> "block '${block.name}' is not converted"
             }
+            losses += blockLosses(block, warnings.last())
         }
+        return losses
+    }
+
+    /** Only a line break cannot be sent: a `.http` file is not involved. */
+    private fun sendableHeaders(headers: List<Header>, warnings: MutableList<String>) = headers.filter { h ->
+        (h.name.isOneLine() && h.value.isOneLine()).also { if (!it) warnings += "header '${h.name.firstLine()}' holds a line break; it is not sent" }
     }
 
     private fun writableHeaders(headers: List<Header>, warnings: MutableList<String>) = headers.filter { h ->
@@ -154,28 +222,44 @@ object BrunoConverter {
     fun settings(text: String): BrunoSettings {
         val file = BruParser.parse(text)
         val warnings = file.problems.map { "malformed block: $it" }.toMutableList()
+        var losses = BrunoLosses(sentDifferently = warnings.toList())
         val mode = file.block("auth")?.entries().orEmpty().firstOrNull { it.key == "mode" }?.value
-        val auth = if (mode == null || mode == "inherit") null else authHeader(mode, file, warnings)
+        val authLoss = mutableListOf<String>()
+        val auth = if (mode == null || mode == "inherit") null else authHeader(mode, file, authLoss)
+        warnings += authLoss
         for (block in file.blocks) {
             if (block.name in setOf("meta", "docs", "headers", "auth", "auth:basic", "auth:bearer", "vars:pre-request")) continue
-            warnings += "block '${block.name}' is not converted"
+            val message = "block '${block.name}' is not converted"
+            warnings += message
+            losses += if (block.name == "assert") BrunoLosses(checksNotRun = listOf(message)) else blockLosses(block, message)
         }
+        val dropped = mutableListOf<String>()
+        val headers = file.block("headers")?.entries().orEmpty().filter { it.enabled }.singleLine("header", dropped).map { Header(it.key, fix(it.value)) }
+        val variables = file.block("vars:pre-request")?.entries().orEmpty().filter { it.enabled }.singleLine("variable", dropped).associate { it.key to fix(it.value) }
+        warnings += dropped
         return BrunoSettings(
-            headers = file.block("headers")?.entries().orEmpty().filter { it.enabled }.singleLine("header", warnings).map { Header(it.key, fix(it.value)) },
+            headers = headers,
             auth = auth,
             authSet = mode != null && mode != "inherit",
-            variables = file.block("vars:pre-request")?.entries().orEmpty().filter { it.enabled }.singleLine("variable", warnings).associate { it.key to fix(it.value) },
+            variables = variables,
             warnings = warnings,
+            losses = losses + BrunoLosses(sentDifferently = dropped),
+            authLoss = authLoss,
         )
     }
+
+    /** The `seq` in the `meta` block of a `folder.bru`, or null. */
+    fun folderSequence(text: String): Int? =
+        BruParser.parse(text).block("meta")?.entries().orEmpty().firstOrNull { it.key == "seq" }?.value?.toIntOrNull()
 
     /** Parses `environments/NAME.bru`: the `vars` block gives the variables, `vars:secret` the names whose values are not in the file. */
     fun environment(name: String, text: String): BrunoEnvironment {
         val file = BruParser.parse(text)
         val warnings = mutableListOf<String>()
-        val vars = file.block("vars")?.entries().orEmpty().filter { it.enabled }.singleLine("variable", warnings).associate { it.key to fix(it.value) }
+        val all = file.block("vars")?.entries().orEmpty().filter { it.enabled }
+        val vars = all.singleLine("variable", warnings).associate { it.key to fix(it.value) }
         val secrets = file.block("vars:secret")?.lines.orEmpty().map { it.trim().trimEnd(',').trim() }.filter { it.isNotEmpty() && !it.startsWith("~") }
-        return BrunoEnvironment(Environment(name, vars), secrets, warnings)
+        return BrunoEnvironment(Environment(name, vars), secrets, warnings, all.map { it.key }.filter { it !in vars })
     }
 
     /** A `.http` header, variable or form field is one line: entries with a multi-line value are left out, each with a warning. */

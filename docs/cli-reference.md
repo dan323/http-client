@@ -11,6 +11,7 @@ Every option of `httpc`. For a first run, see the [command line guide](../user-g
 - `--allow-env NAME[,NAME]` — let `{{$env.NAME}}` read these OS variables (none by default).
 - `--allow-file-root DIR` — also let `< path` bodies be read from `DIR` (by default only the `.http` file's folder).
 - `--list` — list the requests in the file and exit.
+- `--allow-partial` — only with `run` (below).
 - `--check` — look for problems (undefined variables, bad references, lines that do not parse) without sending anything; one `FILE:LINE:COLUMN: error|warning: message [code]` per line, exit `1` on an error. Only `--env` and `--var` may be added.
 - `--report-json FILE` / `--report-junit FILE` — also write a run report (per-request status, timings, assertion results, totals) as JSON or JUnit XML; console output is unchanged; a report path must differ from the input file (see [features](features.md#run-reports)).
 
@@ -19,6 +20,8 @@ Every option of `httpc`. For a first run, see the [command line guide](../user-g
 - `--output FILE` — write the raw response body (byte for byte, so binaries work; text keeps its original charset; gzip/br bodies stay compressed, as received) of the single selected request to `FILE` (needs `--request` when the file holds several requests; owner-only file).
 - `--var NAME=VALUE` — set a variable (repeatable); it overrides file and environment variables.
 - `--timeout DURATION` — total time limit for requests without `# @timeout` (`30`, `500ms`, `45s`, `2m`; default 60 s).
+
+`httpc run <folder>` runs a Bruno collection, or a folder inside one, with these options (`--check` excepted); `--env` reads `environments/NAME.bru`. See [features](features.md#command-line) for what runs and what `--allow-partial` changes.
 
 After a run a summary line such as `3 requests, 2 passed, 1 failed in 1.2s` is printed to stderr.
 

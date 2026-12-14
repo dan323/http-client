@@ -37,6 +37,7 @@
 - The desktop app and the IntelliJ plugin: buttons, layout, shortcuts and settings may change in any release. What they run and report follows the rules above.
 - The run history folder (`.http-history`) layout and the desktop settings file. They are read back by the desktop app and the plugin, not by scripts.
 - The exact `.http` files and environment files that `httpc convert-bruno` writes (its mapping from Bruno is still partial, see [PLAN](PLAN.md), T35). The command and its options are stable.
+- `httpc run` on a Bruno collection: what it sends and what it refuses to send depend on that mapping, so it may change in any release.
 - Performance and the exact timing of requests.
 
 ## Deprecation

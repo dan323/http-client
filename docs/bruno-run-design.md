@@ -1,6 +1,6 @@
 # Running a Bruno collection (T35): design
 
-Status: **agreed**, nothing is implemented. The choices made are in [the last section](#8-decisions).
+Status: **agreed**; T35a is implemented, T35b is not. The choices made are in [the last section](#8-decisions).
 
 ## 1. Scope
 
@@ -30,6 +30,7 @@ The collection is converted in memory with the converter `convert-bruno` uses, a
 - **One session** for the whole run, so cookies carry from request to request, as in Bruno.
 - **File access** is confined to the collection root (`--allow-file-root` adds folders). Multipart file paths are relative to that root.
 - **Nothing is written** besides `--output` and the reports: the session is created with `persistence = false`.
+- **Variables** are resolved as in Bruno: request and folder over environment over collection. An environment value that refers to other variables is expanded.
 - **Environments** come from `environments/NAME.bru` through an `EnvironmentLocator` adapter, chosen with `--env`. No `--env` means none. `http-client.env.json` is not read.
 - **Secrets** (`vars:secret`) have no value in the collection. Pass them with `--var`, or use `{{process.env.X}}` with `--allow-env X`, which keeps the value off the command line.
 
@@ -37,7 +38,7 @@ The collection is converted in memory with the converter `convert-bruno` uses, a
 
 Inside each folder: its subfolders first, then its own requests by `seq` (then by file name). This is what Bruno's CLI does with `-r`. `httpc run` always includes subfolders; `bru run <folder>` needs `-r` for that.
 
-Today the converter visits subfolders by file name and ignores the `seq` in `folder.bru`, so it has to learn folder `seq`. How Bruno combines a folder's `seq` with its name (`sortByNameThenSequence`) still has to be read from its source before implementing.
+Folders are ordered as Bruno's `sortByNameThenSequence` does it: by name, then each folder with a positive `seq` is put at that position (folders with the same `seq` stay together). `convert-bruno` writes one file per folder, so this order matters only to `run`.
 
 There is no `{{name.response...}}` chaining between Bruno requests, and Bruno's own ways of passing values on (scripts, `vars:post-response`) are not converted. A request that depends on them must not be sent with an older value: see [values that are not set](#values-that-are-not-set).
 

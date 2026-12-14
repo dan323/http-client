@@ -5,6 +5,7 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+- **Run a Bruno collection:** `httpc run <folder>` runs a collection, or a folder inside one, without converting it first, with the options, reports and exit codes of a `.http` run. A request that cannot be run as Bruno would run it is not sent, and one whose tests cannot run fails, unless `--allow-partial` is given.
 - **Package managers:** `httpc` and `httpc-mcp` install with Homebrew from the tap `dan323/http-client`, which the release workflow updates after each final release. Scoop manifests are in `packaging/scoop` (install from the raw file).
 
 ## [1.0.0] - 2026-12-09
