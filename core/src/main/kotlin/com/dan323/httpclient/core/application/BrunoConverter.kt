@@ -353,8 +353,8 @@ object BrunoConverter {
                 if (fields.isEmpty()) null else {
                     ensureType("application/x-www-form-urlencoded")
                     // a run encodes the fields once their variables are known; a .http file sends its text as written
-                    if (forFile) Body.Text(fields.joinToString("&") { "${it.key}=${fix(it.value)}" })
-                    else Body.Form(fields.map { FormField(it.key, fix(it.value)) })
+                    if (forFile) Body.Text(fields.joinToString("&") { "${fix(it.key)}=${fix(it.value)}" })
+                    else Body.Form(fields.map { FormField(fix(it.key), fix(it.value)) })
                 }
             }
             "multipartForm" -> multipart(file, headers, warnings, rootPrefix)

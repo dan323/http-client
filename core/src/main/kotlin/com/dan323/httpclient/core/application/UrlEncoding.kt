@@ -11,7 +11,7 @@ import java.nio.charset.CharacterCodingException
  */
 internal object UrlEncoding {
     private val origin = Regex("^([a-z][a-z0-9+.-]*://[^/?#]*)(.*)$", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL))
-    private val escapes = Regex("(%[0-9A-Fa-f]{2})+")
+    private val escape = Regex("%[0-9A-Fa-f]{2}")
 
     fun component(text: String): String = URLEncoder.encode(text, Charsets.UTF_8)
         .replace("+", "%20").replace("%21", "!").replace("%27", "'").replace("%28", "(").replace("%29", ")").replace("%7E", "~")
@@ -31,13 +31,39 @@ internal object UrlEncoding {
         return start + path(rest.substring(0, query)) + "?" + pairs.joinToString("&")
     }
 
-    /** `%XX` sequences as the text they stand for; one that is not UTF-8 stays as it is. */
-    private fun decode(text: String): String = escapes.replace(text) { found ->
-        val bytes = found.value.split('%').drop(1).map { it.toInt(16).toByte() }.toByteArray()
-        try {
-            Charsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(bytes)).toString()
+    /**
+     * As `decodeURIComponent`, and as Bruno does it: the whole text, else (when it is malformed) each `%XX` on its own,
+     * so one that is not an ASCII character stays as it is.
+     */
+    fun decode(text: String): String = decodeWhole(text) ?: escape.replace(text) {
+        val byte = it.value.substring(1).toInt(16)
+        if (byte < 0x80) byte.toChar().toString() else it.value
+    }
+
+    /** The query of an encoded URL holds [value] as this: split at `&`, a pair's name and value apart at its first `=`. */
+    fun inQuery(value: String): String = value.split('&').mapIndexed { i, pair ->
+        // the first piece continues a name and value that start before the value
+        if (i == 0 || '=' !in pair) component(pair) else component(pair.substringBefore('=')) + "=" + component(pair.substringAfter('='))
+    }.joinToString("&")
+
+    private fun decodeWhole(text: String): String? {
+        val bytes = java.io.ByteArrayOutputStream()
+        var i = 0
+        while (i < text.length) {
+            if (text[i] == '%') {
+                if (!escape.matchesAt(text, i)) return null
+                bytes.write(text.substring(i + 1, i + 3).toInt(16))
+                i += 3
+            } else {
+                val end = if (text[i].isHighSurrogate() && i + 1 < text.length) i + 2 else i + 1
+                bytes.write(text.substring(i, end).toByteArray())
+                i = end
+            }
+        }
+        return try {
+            Charsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(bytes.toByteArray())).toString()
         } catch (_: CharacterCodingException) {
-            bytes.joinToString("") { if (it >= 0) it.toInt().toChar().toString() else "%%%02X".format(it.toInt() and 0xFF) }
+            null
         }
     }
 }

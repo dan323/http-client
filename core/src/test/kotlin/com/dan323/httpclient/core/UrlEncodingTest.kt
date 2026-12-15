@@ -1,12 +1,15 @@
 package com.dan323.httpclient.core
 
+import com.dan323.httpclient.core.application.BrunoConverter
 import com.dan323.httpclient.core.application.HttpFileWriter
 import com.dan323.httpclient.core.application.ResponseRedactor
+import com.dan323.httpclient.core.application.UrlEncoding
 import com.dan323.httpclient.core.domain.Body
 import com.dan323.httpclient.core.domain.FormField
 import com.dan323.httpclient.core.domain.RequestTemplate
 import kotlin.test.Test
 import kotlin.test.assertContains
+import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 
 class UrlEncodingTest {
@@ -20,5 +23,28 @@ class UrlEncodingTest {
     @Test fun aFormBodyIsWrittenAsText() {
         val written = HttpFileWriter.write(listOf(RequestTemplate(null, "POST", "http://h", body = Body.Form(listOf(FormField("a", "1"), FormField("b", "{{x}}"))))))
         assertContains(written, "a=1&b={{x}}")
+    }
+
+    @Test fun aValueWithEqualsAndAmpersandIsHiddenAsTheQueryHoldsIt() {
+        val redactor = ResponseRedactor(mapOf("token=alpha&other=beta" to "v"))
+        val sent = UrlEncoding.url("http://h/?q=token=alpha&other=beta")
+        assertEquals("http://h/?q=token%3Dalpha&other=beta", sent)
+        assertFalse("alpha" in redactor.redact(sent), redactor.redact(sent))
+        assertFalse("beta" in redactor.redact("q=token%3Dalpha&other%3Dbeta"))
+    }
+
+    @Test fun aMalformedSegmentIsDecodedOneEscapeAtATime() {
+        assertEquals("%C3%A9xA", UrlEncoding.path("%C3%A9x%41"))
+        assertEquals("%25C3%25A9x%25E9", UrlEncoding.path("%C3%A9x%E9"))
+        assertEquals("a%25b", UrlEncoding.path("a%b"))
+    }
+
+    @Test fun aFormFieldNameReadsTheProcessEnvironmentLikeAValue() {
+        val bru = "get {\n  url: http://h\n  body: formUrlEncoded\n}\n\nbody:form-urlencoded {\n  {{process.env.FIELD}}: {{process.env.VALUE}}\n}\n"
+        val expected = "{{\$processEnv FIELD}}"
+        val run = BrunoConverter.request(bru, "a", forFile = false).template.body as Body.Form
+        assertEquals(FormField(expected, "{{\$processEnv VALUE}}"), run.fields.single())
+        val written = BrunoConverter.request(bru, "a").template.body as Body.Text
+        assertEquals("$expected={{\$processEnv VALUE}}", written.content)
     }
 }
