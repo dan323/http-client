@@ -77,6 +77,7 @@ internal object FailureScrubber {
             add(UrlEncoding.inQuery(value), name.trim())
             add(value.split('&').joinToString("&", transform = UrlEncoding::component), name.trim())
             add(UrlEncoding.path(value), name.trim())
+            add(UrlEncoding.pathEscapeByEscape(value), name.trim())
         }
         return if (forms.isEmpty()) null else Automaton(forms)
     }

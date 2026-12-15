@@ -33,6 +33,13 @@ class UrlEncodingTest {
         assertFalse("beta" in redactor.redact("q=token%3Dalpha&other%3Dbeta"))
     }
 
+    @Test fun aValueInAPathIsHiddenWhenAMalformedEscapeNextToItChangesTheDecoding() {
+        val redactor = ResponseRedactor(mapOf("caf%C3%A9A" to "v"))
+        val sent = UrlEncoding.url("http://h/caf%C3%A9Ax%E9")
+        assertEquals("http://h/caf%25C3%25A9Ax%25E9", sent)
+        assertFalse("caf" in redactor.redact("/caf%25C3%25A9Ax%25E9"), redactor.redact("/caf%25C3%25A9Ax%25E9"))
+    }
+
     @Test fun aMalformedSegmentIsDecodedOneEscapeAtATime() {
         assertEquals("%C3%A9xA", UrlEncoding.path("%C3%A9x%41"))
         assertEquals("%25C3%25A9x%25E9", UrlEncoding.path("%C3%A9x%E9"))

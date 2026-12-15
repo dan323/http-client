@@ -18,6 +18,9 @@ internal object UrlEncoding {
 
     fun path(path: String): String = path.split('/').joinToString("/") { component(decode(it)) }
 
+    /** [path] as it is when a malformed escape elsewhere in its segment makes the decoding go one escape at a time. */
+    fun pathEscapeByEscape(path: String): String = path.split('/').joinToString("/") { component(decodeEach(it)) }
+
     /** [url] with its path and query encoded; `http://` is put before a URL without a scheme. */
     fun url(url: String): String {
         val full = if (origin.matches(url)) url else "http://$url"
@@ -35,7 +38,9 @@ internal object UrlEncoding {
      * As `decodeURIComponent`, and as Bruno does it: the whole text, else (when it is malformed) each `%XX` on its own,
      * so one that is not an ASCII character stays as it is.
      */
-    fun decode(text: String): String = decodeWhole(text) ?: escape.replace(text) {
+    fun decode(text: String): String = decodeWhole(text) ?: decodeEach(text)
+
+    private fun decodeEach(text: String): String = escape.replace(text) {
         val byte = it.value.substring(1).toInt(16)
         if (byte < 0x80) byte.toChar().toString() else it.value
     }
