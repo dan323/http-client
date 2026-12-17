@@ -44,6 +44,7 @@ private const val USAGE = """Usage: httpc <file.http> [--env NAME] [--request NA
                   [--fail-on-http-error]
        httpc <file.http> --check [--env NAME] [--var NAME=VALUE]
 $CONVERT_USAGE
+$RUN_USAGE
 
   --env NAME       use variables from NAME in http-client.env.json (nearest http-client.env.json, searching
                    upward from the file; http-client.private.env.json beside it is merged)
@@ -95,6 +96,8 @@ data class Options(
     val failOnHttpError: Boolean = false,
     /** `--check`: analyse the file and report problems; nothing is sent. */
     val check: Boolean = false,
+    /** `run --allow-partial`: send what could be converted of a Bruno request and judge it on what ran. */
+    val allowPartial: Boolean = false,
 )
 
 /**
@@ -219,7 +222,7 @@ private fun sameFolderCaseInsensitiveName(a: Path, b: Path): Boolean {
 }
 
 /** Real path of the parent: the nearest existing ancestor resolved through symlinks, plus the not-yet-existing rest. */
-private fun realParent(p: Path): Path? {
+internal fun realParent(p: Path): Path? {
     val parent = p.toAbsolutePath().normalize().parent ?: return null
     var existing: Path = parent
     while (!Files.exists(existing)) existing = existing.parent ?: return parent
@@ -250,6 +253,7 @@ fun main(args: Array<String>) {
  */
 fun run(args: List<String>, out: PrintStream, err: PrintStream, outputWriter: OutputWriter = AtomicReportWriter(), writer: ReportWriter = AtomicReportWriter()): Int {
     if (args.firstOrNull() == "convert-bruno") return convertBruno(args.drop(1), out, err)
+    if (args.firstOrNull() == "run") return runCollection(args.drop(1), out, err, writer, outputWriter)
     val opts = parseArgs(args, err) ?: run { err.println(USAGE); return 2 }
     return try {
         execute(opts, out, err, writer, outputWriter)
@@ -299,6 +303,19 @@ private fun execute(opts: Options, out: PrintStream, err: PrintStream, writer: R
     val outcomes = SessionFactory(history = FileHistoryStore(onWarning = { err.println("warning: $it") })).use { factory ->
     val session = factory.create(opts.file, FileAccessPolicy(opts.allowFileRoots, FileAccessPolicy.CLI_HINT), opts.allowEnv, "pass --allow-env NAME", defaultTimeout)
     session.runAll(chosen, variables, assertFor = { r -> selected.any { it === r } }) { outcome ->
+        if (printOutcome(outcome, opts, out, err, judged = selected.any { it === outcome.request })) saveFailed = true
+    }
+    }
+    val report = RunReport.from(outcomes, opts.failOnHttpError) { o -> selected.none { it === o.request } }
+    val inputDir = (opts.file.toAbsolutePath().parent ?: opts.file.toAbsolutePath().root)
+    val saved = outcomes.filterIsInstance<RunOutcome.Success>().mapNotNull { it.savedTo?.let(inputDir::resolve) }
+    val answer = (outcomes.firstOrNull { it.request === selected[0] } as? RunOutcome.Success)?.response?.body
+    return conclude(opts, outcomes, report, started, out, err, writer, outputWriter, answer, saved, saveFailed)
+}
+
+/** Prints one outcome as it completes; [judged] when the request is one the user asked for. True when its `>>` save failed. */
+internal fun printOutcome(outcome: RunOutcome, opts: Options, out: PrintStream, err: PrintStream, judged: Boolean): Boolean {
+        var saveFailed = false
         val r = outcome.request
         if (!opts.quiet) out.println("### ${r.name ?: "${r.method} ${r.url}"}")
         when (outcome) {
@@ -313,7 +330,7 @@ private fun execute(opts: Options, out: PrintStream, err: PrintStream, writer: R
                 outcome.savedTo?.let { err.println("Saved response: $it") }
                 outcome.saveError?.let { err.println("Error: $it"); saveFailed = true }
                 outcome.linkError?.let { err.println("warning: $it") }
-                if (opts.failOnHttpError && outcome.httpError && selected.any { it === r }) {
+                if (opts.failOnHttpError && outcome.httpError && judged) {
                     err.println("FAIL HTTP ${resp.statusCode} from ${r.name ?: "${r.method} ${r.url}"} (--fail-on-http-error)")
                 }
                 outcome.assertions.forEach {
@@ -326,24 +343,36 @@ private fun execute(opts: Options, out: PrintStream, err: PrintStream, writer: R
                 if (!opts.quiet) outcome.request.assertions.takeIf { outcome.assertionsNotRun > 0 }?.forEach { out.println("NOT RUN $it") }
             }
         }
-    }
-    }
+        return saveFailed
+}
+
+/** After the last request: the totals, the reports, `--output`, and the exit code. */
+internal fun conclude(
+    opts: Options,
+    outcomes: List<RunOutcome>,
+    report: RunReport,
+    started: Long,
+    out: PrintStream,
+    err: PrintStream,
+    writer: ReportWriter,
+    outputWriter: OutputWriter,
+    answer: ByteArray?,
+    saved: List<Path> = emptyList(),
+    saveFailed: Boolean = false,
+    suite: String = suiteName(opts),
+): Int {
     val results = outcomes.filterIsInstance<RunOutcome.Success>().flatMap { it.assertions }
     val notRun = outcomes.filterIsInstance<RunOutcome.Failure>().sumOf { it.assertionsNotRun }
     if (!opts.quiet && (results.isNotEmpty() || notRun > 0)) {
         out.println("Assertions: ${results.count { it.passed }} passed, ${results.count { !it.passed }} failed, $notRun not run")
     }
-    val report = RunReport.from(outcomes, opts.failOnHttpError) { o -> selected.none { it === o.request } }
     val elapsed = (System.nanoTime() - started) / 1_000_000
     err.println(summary(report, elapsed))
     // Responses saved by `>>` / `>>!` are not replaced by a report or --output that names the same file (symlinks, case aliases too).
-    val inputDir = (opts.file.toAbsolutePath().parent ?: opts.file.toAbsolutePath().root)
-    val saved = outcomes.filterIsInstance<RunOutcome.Success>().mapNotNull { it.savedTo?.let(inputDir::resolve) }
-    var written = writeReports(opts, report, err, writer, saved)
+    var written = writeReports(opts, report, err, writer, saved, suite)
     opts.output?.let { path ->
         // the raw bytes as received: byte-exact for binary bodies; text keeps its original charset (no transcoding)
-        val body = (outcomes.firstOrNull { it.request === selected[0] } as? RunOutcome.Success)?.response?.body
-        if (body != null && !writeOutput(outputWriter, path, body, err, saved)) written = false
+        if (answer != null && !writeOutput(outputWriter, path, answer, err, saved)) written = false
     }
     if (!report.passed || saveFailed) {
         if (!written) err.println("Run failed; the report/output file could not be written either.")
@@ -391,9 +420,12 @@ internal fun summary(report: RunReport, elapsedMillis: Long): String {
         String.format(java.util.Locale.ROOT, "%.1fs", elapsedMillis / 1000.0)
 }
 
+private fun suiteName(opts: Options) = opts.file.fileName?.toString() ?: "httpc"
+
 /** Writes the requested reports independently; returns false when any of them failed (each failure is printed). */
-private fun writeReports(opts: Options, report: RunReport, err: PrintStream, writer: ReportWriter, saved: List<Path> = emptyList()): Boolean {
-    val suite = opts.file.fileName?.toString() ?: "httpc"
+private fun writeReports(
+    opts: Options, report: RunReport, err: PrintStream, writer: ReportWriter, saved: List<Path> = emptyList(), suite: String = suiteName(opts),
+): Boolean {
     val json = opts.reportJson?.let { writeFile(writer, it, "report", err, saved) { JsonRunReport.render(report) } } ?: true
     val junit = opts.reportJunit?.let { writeFile(writer, it, "report", err, saved) { JUnitXmlReport.render(report, suite) } } ?: true
     return json && junit
@@ -422,7 +454,7 @@ private fun writeOutput(writer: OutputWriter, path: Path, bytes: ByteArray, err:
 }
 
 /** Fails with exit 1 and, when reports were requested, writes a report holding the single error. */
-private fun failWithReport(opts: Options, err: PrintStream, writer: ReportWriter, message: String): Int {
+internal fun failWithReport(opts: Options, err: PrintStream, writer: ReportWriter, message: String): Int {
     val entry = ReportEntry("httpc", "-", opts.file.toString(), null, null, emptyList(), 0, message)
     val code = fail(err, message)
     writeReports(opts, RunReport(listOf(entry)), err, writer)

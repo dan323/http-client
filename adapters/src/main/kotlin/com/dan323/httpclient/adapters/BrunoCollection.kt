@@ -28,9 +28,31 @@ object BrunoCollections {
     private const val MAX_FILE_BYTES = 1_000_000L
 
     /** The text of [file], or null when it cannot be read or is not valid UTF-8 (the caller reports it and goes on). */
-    private fun readText(file: Path): String? = try { Files.readString(file) } catch (_: IOException) { null }
+    internal fun readText(file: Path): String? = try { Files.readString(file) } catch (_: IOException) { null }
 
     fun isCollection(dir: Path): Boolean = Files.isRegularFile(dir.resolve("bruno.json"), LinkOption.NOFOLLOW_LINKS)
+
+    /** `environments/NAME.bru` of the collection at [dir], by name; what cannot be read goes to [warnings]. */
+    internal fun environments(dir: Path, warnings: MutableList<String>): List<BrunoEnvironment> {
+        val envDir = dir.resolve("environments")
+        if (!Files.isDirectory(envDir, LinkOption.NOFOLLOW_LINKS)) return emptyList()
+        val environments = mutableListOf<BrunoEnvironment>()
+        Files.list(envDir).use { it.toList() }.filter { it.fileName.toString().endsWith(".bru") && Files.isRegularFile(it, LinkOption.NOFOLLOW_LINKS) }
+            .sortedBy { it.fileName.toString() }.forEach {
+                val envText = if (Files.size(it) > MAX_FILE_BYTES) null else readText(it)
+                if (envText == null) {
+                    warnings += "environments/${it.fileName}: larger than $MAX_FILE_BYTES bytes or not readable as UTF-8 text, skipped"
+                    return@forEach
+                }
+                val env = BrunoConverter.environment(it.fileName.toString().removeSuffix(".bru"), envText)
+                if (env.secrets.isNotEmpty()) {
+                    warnings += "environments/${it.fileName}: secret values are not in the file; put ${env.secrets.joinToString(", ")} in http-client.private.env.json"
+                }
+                warnings += env.warnings.map { w -> "environments/${it.fileName}: $w" }
+                environments += env
+            }
+        return environments
+    }
 
     /** Reads all `.bru` files below [dir]; throws [IOException] when [dir] is not a collection or cannot be read. */
     fun read(dir: Path): BrunoCollection {
@@ -38,23 +60,7 @@ object BrunoCollections {
         val warnings = mutableListOf<String>()
         val folders = mutableListOf<BrunoFolder>()
         val environments = mutableListOf<BrunoEnvironment>()
-        val envDir = dir.resolve("environments")
-        if (Files.isDirectory(envDir, LinkOption.NOFOLLOW_LINKS)) {
-            Files.list(envDir).use { it.toList() }.filter { it.fileName.toString().endsWith(".bru") && Files.isRegularFile(it, LinkOption.NOFOLLOW_LINKS) }
-                .sortedBy { it.fileName.toString() }.forEach {
-                    val envText = if (Files.size(it) > MAX_FILE_BYTES) null else readText(it)
-                    if (envText == null) {
-                        warnings += "environments/${it.fileName}: larger than $MAX_FILE_BYTES bytes or not readable as UTF-8 text, skipped"
-                        return@forEach
-                    }
-                    val env = BrunoConverter.environment(it.fileName.toString().removeSuffix(".bru"), envText)
-                    if (env.secrets.isNotEmpty()) {
-                        warnings += "environments/${it.fileName}: secret values are not in the file; put ${env.secrets.joinToString(", ")} in http-client.private.env.json"
-                    }
-                    warnings += env.warnings.map { w -> "environments/${it.fileName}: $w" }
-                    environments += env
-                }
-        }
+        environments += environments(dir, warnings)
         // collection.bru (root) and folder.bru (each folder) are read first: requests inherit them
         fun settingsOf(file: Path, shown: String, inherited: BrunoSettings): BrunoSettings {
             if (!Files.isRegularFile(file, LinkOption.NOFOLLOW_LINKS)) return inherited

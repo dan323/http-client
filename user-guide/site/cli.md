@@ -100,7 +100,15 @@ FAIL body.$.args.user == nobody -- expected body.$.args.user to equal nobody, bu
 
 To let a coding agent do this for you, see [Coding agents]({{ '/agents/' | relative_url }}).
 
-## 6. Use it in a script or in CI
+## 6. Run a Bruno collection
+
+1. List the requests of a folder with `bruno.json`: `httpc run my-collection --list`.
+2. Run them: `httpc run my-collection --env dev`. A folder inside the collection runs that folder and its subfolders.
+3. A request that uses something `httpc` cannot convert, such as a script, fails and may not be sent; the message says why. Add `--allow-partial` to send what could be converted. When only a later request is refused, because it uses a value a script would have set, `--var NAME=VALUE` can give that value instead.
+
+The full rules are in the [feature reference](https://github.com/dan323/http-client/blob/master/docs/features.md#command-line).
+
+## 7. Use it in a script or in CI
 
 1. Write a report: `httpc smoke.http --env staging --report-junit smoke.xml` (or `--report-json`).
 2. Fail the build on HTTP errors as well: add `--fail-on-http-error`.
