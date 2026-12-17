@@ -18,8 +18,23 @@ internal object UrlEncoding {
 
     fun path(path: String): String = path.split('/').joinToString("/") { component(decode(it)) }
 
-    /** [path] as it is when a malformed escape elsewhere in its segment makes the decoding go one escape at a time. */
-    fun pathEscapeByEscape(path: String): String = path.split('/').joinToString("/") { component(decodeEach(it)) }
+    /**
+     * Every form [path] can take in an encoded URL when text next to it changes how its first or last segment is decoded:
+     * a malformed escape there makes that segment go one escape at a time while the others stay as [path] has them (each
+     * segment is decoded on its own, so the segments between are never affected).
+     */
+    fun pathForms(path: String): Set<String> {
+        val parts = path.split('/')
+        val ends = setOf(0, parts.lastIndex)
+        val forms = LinkedHashSet<String>()
+        for (first in listOf(false, true)) for (last in listOf(false, true)) {
+            forms += parts.mapIndexed { i, part ->
+                val each = (i == 0 && first) || (i == parts.lastIndex && last)
+                component(if (each && i in ends) decodeEach(part) else decode(part))
+            }.joinToString("/")
+        }
+        return forms
+    }
 
     /** [url] with its path and query encoded; `http://` is put before a URL without a scheme. */
     fun url(url: String): String {

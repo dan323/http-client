@@ -40,6 +40,21 @@ class UrlEncodingTest {
         assertFalse("caf" in redactor.redact("/caf%25C3%25A9Ax%25E9"), redactor.redact("/caf%25C3%25A9Ax%25E9"))
     }
 
+    @Test fun aValueWithSlashesIsHiddenWhenOnlyItsFirstOrLastSegmentIsDecodedOneEscapeAtATime() {
+        val value = "caf%C3%A9/m%C3%A9/tea%C3%A9"
+        val redactor = ResponseRedactor(mapOf(value to "v"))
+        // a malformed escape after the value spoils the last segment only
+        assertEquals("http://h/caf%C3%A9/m%C3%A9/tea%25C3%25A9x%25E9", UrlEncoding.url("http://h/${value}x%E9"))
+        // and one before it, the first segment only
+        assertEquals("http://h/%25E9xcaf%25C3%25A9/m%C3%A9/tea%C3%A9", UrlEncoding.url("http://h/%E9x$value"))
+        listOf("/caf%C3%A9/m%C3%A9/tea%25C3%25A9x%25E9", "/%25E9xcaf%25C3%25A9/m%C3%A9/tea%C3%A9").forEach {
+            val shown = redactor.redact(it)
+            listOf("caf", "m%C3", "tea").forEach { piece -> assertFalse(piece in shown, shown) }
+        }
+        assertEquals(4, UrlEncoding.pathForms(value).size)
+        assertEquals(1, UrlEncoding.pathForms("abc").size)
+    }
+
     @Test fun aMalformedSegmentIsDecodedOneEscapeAtATime() {
         assertEquals("%C3%A9xA", UrlEncoding.path("%C3%A9x%41"))
         assertEquals("%25C3%25A9x%25E9", UrlEncoding.path("%C3%A9x%E9"))
