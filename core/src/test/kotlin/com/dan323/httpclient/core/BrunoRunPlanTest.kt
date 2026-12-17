@@ -75,7 +75,8 @@ class BrunoRunPlanTest {
     @Test fun whichVariablesAScriptSets() {
         assertEquals(setOf("a", "b"), BrunoLosses.ofScript("bru.setVar('a', 1); bru.setEnvVar( \"b\" , bru.getVar('c'))").sets)
         assertTrue(!BrunoLosses.ofScript("expect(res.status).to.equal(bru.getEnvVar('x'))").setsUnknown)
-        for (script in listOf("bru.setVar(`a`, 1)", "const x = bru", "bru.setGlobalEnvVar('a', 1)", "require('./x')", "eval(s)", "bru['setVar']('a', 1)")) {
+        for (script in listOf("bru.setVar(`a`, 1)", "const x = bru", "bru.setGlobalEnvVar('a', 1)", "require('./x')", "eval(s)", "bru['setVar']('a', 1)",
+            "\\u0062ru.setVar('a', 1)", "globalThis['b' + 'ru'].setVar('a', 1)", "new Function('x')()", "this.bru.setVar('a', 1)")) {
             assertTrue(BrunoLosses.ofScript(script).setsUnknown, script)
         }
     }

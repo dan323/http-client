@@ -74,7 +74,7 @@ internal object FailureScrubber {
             add(enc, name.trim())
             add(enc.replace("+", "%20"), name.trim())
             // as an encoded URL holds it: in a query (split at `&`) or in a path (split at `/`)
-            add(UrlEncoding.inQuery(value), name.trim())
+            UrlEncoding.inQueryForms(value).forEach { add(it, name.trim()) }
             add(value.split('&').joinToString("&", transform = UrlEncoding::component), name.trim())
             UrlEncoding.pathForms(value).forEach { add(it, name.trim()) }
         }

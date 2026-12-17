@@ -66,6 +66,20 @@ internal object UrlEncoding {
         if (i == 0 || '=' !in pair) component(pair) else component(pair.substringBefore('=')) + "=" + component(pair.substringAfter('='))
     }.joinToString("&")
 
+    /**
+     * Every form [value] can take in a query: [inQuery], and, when its first piece holds a `=`, that piece with its name and
+     * value apart, as it is when text before the value is the start of the name (`k{{v}}` with `ey=a b` is `key=a%20b`).
+     */
+    fun inQueryForms(value: String): Set<String> {
+        val forms = linkedSetOf(inQuery(value))
+        val pairs = value.split('&')
+        if ('=' in pairs[0]) {
+            val apart = { pair: String -> component(pair.substringBefore('=')) + "=" + component(pair.substringAfter('=')) }
+            forms += (listOf(apart(pairs[0])) + pairs.drop(1).map { if ('=' in it) apart(it) else component(it) }).joinToString("&")
+        }
+        return forms
+    }
+
     private fun decodeWhole(text: String): String? {
         val bytes = java.io.ByteArrayOutputStream()
         var i = 0

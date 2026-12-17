@@ -55,6 +55,20 @@ class UrlEncodingTest {
         assertEquals(1, UrlEncoding.pathForms("abc").size)
     }
 
+    @Test fun aQueryValueIsHiddenWhenTextBeforeItIsTheStartOfItsName() {
+        val redactor = ResponseRedactor(mapOf("ey=a b&x=1 2" to "v"))
+        // `k{{v}}`: the first piece `ey=a b` continues the name `k`, so the `=` stays
+        val sent = UrlEncoding.url("http://h/?key=a b&x=1 2")
+        assertEquals("http://h/?key=a%20b&x=1%202", sent)
+        val shown = redactor.redact(sent)
+        listOf("a%20b", "1%202").forEach { assertFalse(it in shown, shown) }
+        // and `k={{v}}`: it is all the value, so the `=` is encoded
+        val whole = redactor.redact("k=ey%3Da%20b&x=1%202")
+        listOf("a%20b", "1%202").forEach { assertFalse(it in whole, whole) }
+        assertEquals(2, UrlEncoding.inQueryForms("ey=a b&x=1 2").size)
+        assertEquals(1, UrlEncoding.inQueryForms("abc").size)
+    }
+
     @Test fun aMalformedSegmentIsDecodedOneEscapeAtATime() {
         assertEquals("%C3%A9xA", UrlEncoding.path("%C3%A9x%41"))
         assertEquals("%25C3%25A9x%25E9", UrlEncoding.path("%C3%A9x%E9"))

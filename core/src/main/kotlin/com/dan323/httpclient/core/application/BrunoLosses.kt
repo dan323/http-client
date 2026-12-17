@@ -23,12 +23,13 @@ data class BrunoLosses(
         private val bru = Regex("""\bbru\b""")
         private val read = Regex("""\.(?:(?:get|has|is)[A-Za-z]*|sleep|cwd|interpolate)\s*\(""")
         private val set = Regex("""\.(?:setVar|setEnvVar)\s*\(\s*(?:"([^"\\\r\n]*)"|'([^'\\\r\n]*)')\s*,""")
-        private val opaque = Regex("""\b(?:require|eval)\b""")
+        private val opaque = Regex("""\b(?:require|eval|Function|globalThis|constructor|this|window)\b|\\u""")
 
         /**
          * The variables [script] can set. Only its text is looked at, so the answer errs on the side of "unknown":
-         * any use of `bru` other than a read and `setVar` / `setEnvVar` with a literal name, `require` and `eval`
-         * (also in a comment or a string) make it so.
+         * any use of `bru` other than a read and `setVar` / `setEnvVar` with a literal name, `require`, `eval`, `Function`,
+         * `globalThis`, `constructor`, `this`, `window` and a `\u` escape (any of which can reach `bru` under another
+         * spelling) make it so, also in a comment or a string.
          */
         fun ofScript(script: String): BrunoLosses {
             val names = mutableSetOf<String>()
