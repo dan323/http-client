@@ -223,13 +223,15 @@ private fun sameFolderCaseInsensitiveName(a: Path, b: Path): Boolean {
 
 /** Real path of the parent: the nearest existing ancestor resolved through symlinks, plus the not-yet-existing rest. */
 internal fun realParent(p: Path): Path? {
-    val parent = p.toAbsolutePath().normalize().parent ?: return null
+    // not normalized first: after a link `..` is the parent of what the link points to, which the file system works out
+    // (and the writer gets), but text such as `link/..` would be cut down to the folder that holds the link
+    val parent = p.toAbsolutePath().parent ?: return null
     var existing: Path = parent
-    while (!Files.exists(existing)) existing = existing.parent ?: return parent
+    while (!Files.exists(existing)) existing = existing.parent ?: return parent.normalize()
     return try {
         existing.toRealPath().resolve(existing.relativize(parent)).normalize()
     } catch (_: java.io.IOException) {
-        parent
+        parent.normalize()
     }
 }
 

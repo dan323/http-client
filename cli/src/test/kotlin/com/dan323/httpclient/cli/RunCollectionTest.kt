@@ -12,6 +12,7 @@ import kotlin.test.Test
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import org.junit.jupiter.api.Assumptions.assumeTrue
 
 class RunCollectionTest {
     private lateinit var server: HttpServer
@@ -179,6 +180,23 @@ class RunCollectionTest {
         assertEquals(2, cli(dir.resolve("missing").toString(), "--report-json", a.toString()).code)
         assertEquals(2, cli(dir.toString(), "--env", "nope", "--report-junit", dir.resolve("bruno.json").toString()).code)
         assertEquals(before, Files.readString(a))
+    }
+
+    @Test fun aReportPathThatLeavesALinkedFolderUpwardIsCheckedWhereTheWriterWillWrite() {
+        val outside = Files.createTempDirectory("httpc-outside")
+        try {
+            Files.createDirectories(dir.resolve("sub"))
+            val created = try { Files.createSymbolicLink(outside.resolve("ln"), dir.resolve("sub")); true } catch (_: Exception) { false }
+            assumeTrue(created, "no symlink support/permission")
+            val before = Files.readString(dir.resolve("bruno.json"))
+            request("a.bru", "A", 1, "{{host}}/a")
+            // text says outside/bruno.json; the file system goes through the link to the collection's bruno.json
+            val r = cli(dir.toString(), "--env", "dev", "--report-json", "${outside.resolve("ln")}/../bruno.json")
+            assertEquals(2, r.code, r.err)
+            assertEquals(before, Files.readString(dir.resolve("bruno.json")))
+        } finally {
+            outside.toFile().deleteRecursively()
+        }
     }
 
     @Test fun anEnvironmentThatCannotBeReadSaysWhy() {
