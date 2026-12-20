@@ -11,7 +11,15 @@ sealed interface Body {
     data class FromFile(val path: String, val variables: Boolean = false) : Body
     /** A `multipart/...` body split into [parts]; [boundary] is literal text from the `Content-Type` header. */
     data class Multipart(val boundary: String, val parts: List<Part>) : Body
+    /**
+     * The fields of an `application/x-www-form-urlencoded` body, each name and value encoded after its variables are
+     * substituted. Only a request that is run without being written has one: a `.http` file holds the text as sent.
+     */
+    data class Form(val fields: List<FormField>) : Body
 }
+
+/** One field of a [Body.Form]; both may hold `{{variables}}`. */
+data class FormField(val name: String, val value: String)
 
 /** One part of a [Body.Multipart]: its own [headers] (including `Content-Disposition`) and its [content]. */
 data class Part(val headers: List<Header>, val content: PartContent)
@@ -42,6 +50,10 @@ data class RequestTemplate(
     val saveResponse: ResponseSave? = null,
     /** `<> path` lines after the request: the request keeps a link to its latest stored response (see `ResponseLinks`). */
     val responseLinks: List<String> = emptyList(),
+    /** Encode the path and query after substituting variables, as Bruno's `encodeUrl` does. Not part of a `.http` file. */
+    val encodeUrl: Boolean = false,
+    /** Follow at most this many redirects and then answer with the redirect itself. Not part of a `.http` file. */
+    val maxRedirects: Int? = null,
 )
 
 /** A `>> path` (never overwrites an existing file) or `>>! path` ([overwrite]) directive; [path] is relative to the .http file. */
@@ -66,6 +78,8 @@ data class RequestOptions(
     val proxy: ProxyAddress? = null,
     /** False (`@no-cookie-jar`) means the session's cookie jar neither sends nor stores cookies for this request. */
     val useCookieJar: Boolean = true,
+    /** As [RequestTemplate.maxRedirects]; null leaves only the follower's own limit, which fails the request. */
+    val maxRedirects: Int? = null,
 )
 
 /** A validated HTTP proxy endpoint. */

@@ -10,6 +10,7 @@ import com.dan323.httpclient.core.domain.RequestTemplate
 import com.dan323.httpclient.core.port.`in`.RunRequest
 import com.dan323.httpclient.core.port.out.FileReader
 import com.dan323.httpclient.core.port.out.HttpExecutor
+import java.net.URLEncoder
 
 class RequestRunner(
     private val executor: HttpExecutor,
@@ -60,7 +61,7 @@ class RequestRunner(
 
     private fun build(t: RequestTemplate, secret: (String) -> Unit, text: (String) -> String): HttpRequest = HttpRequest(
         method = t.method,
-        url = text(t.url),
+        url = text(t.url).let { if (t.encodeUrl) UrlEncoding.url(it) else it },
         headers = t.headers.map {
             val value = text(it.value)
             Header(it.name, if (it.name.trim().equals("Authorization", ignoreCase = true)) BasicAuth.encode(value, secret) else value)
@@ -68,6 +69,9 @@ class RequestRunner(
         body = when (val b = t.body) {
             null -> null
             is Body.Text -> text(b.content).toByteArray()
+            is Body.Form -> b.fields.joinToString("&") {
+                "${URLEncoder.encode(text(it.name), Charsets.UTF_8)}=${URLEncoder.encode(text(it.value), Charsets.UTF_8)}"
+            }.toByteArray()
             is Body.FromFile -> file(text(b.path), b.path, b.variables)
             is Body.Multipart -> MultipartEncoder.encode(
                 b.boundary,
@@ -88,7 +92,8 @@ class RequestRunner(
     private fun options(t: RequestTemplate, text: (String) -> String): RequestOptions =
         RequestOptionsParser.parse(t.settings, defaultTimeoutMillis, text).let { o ->
             val max = maxTimeoutMillis
-            if (max == null) o else o.copy(timeoutMillis = o.timeoutMillis?.coerceAtMost(max) ?: max)
+            val limited = o.copy(maxRedirects = t.maxRedirects)
+            if (max == null) limited else limited.copy(timeoutMillis = o.timeoutMillis?.coerceAtMost(max) ?: max)
         }
 }
 

@@ -29,7 +29,7 @@ A failed assertion makes `httpc` exit with 1, so the same file that you try by h
 - **One file, four front ends:** the command line, a desktop app, an IntelliJ plugin and an MCP server read the same `.http` files.
 - **Made for CI:** assertions, chaining, JUnit and JSON reports, stable exit codes and an offline `--check` ([what is stable](docs/stability.md)).
 - **Guarded for agents:** `httpc-mcp` lets Claude Code or another MCP client list, check and run requests, on your machine, with folder and host limits and private values never returned ([guide](user-guide/site/agents.md)).
-- **Coming from Bruno or the JetBrains client:** `httpc convert-bruno` turns a collection into `.http` files, and [the differences from JetBrains](docs/jetbrains-compatibility.md) are written down.
+- **Coming from Bruno or the JetBrains client:** `httpc run` runs a Bruno collection, `httpc convert-bruno` turns it into `.http` files, and [the differences from JetBrains](docs/jetbrains-compatibility.md) are written down.
 - **Local:** nothing is sent anywhere except your requests, and there is no account. The installers are not signed (macOS and Windows may warn on first start).
 
 ## Ways to use it

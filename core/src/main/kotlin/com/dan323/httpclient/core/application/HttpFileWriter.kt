@@ -23,6 +23,7 @@ object HttpFileWriter {
             when (val body = r.body) {
                 null -> {}
                 is Body.Text -> append('\n').append(body.content).append('\n')
+                is Body.Form -> append('\n').append(body.fields.joinToString("&") { "${it.name}=${it.value}" }).append('\n')
                 is Body.FromFile -> append('\n').append(marker(body.variables)).append(body.path).append('\n')
                 is Body.Multipart -> {
                     append('\n')
