@@ -190,9 +190,10 @@ class RunCollectionTest {
             assumeTrue(created, "no symlink support/permission")
             val before = Files.readString(dir.resolve("bruno.json"))
             request("a.bru", "A", 1, "{{host}}/a")
-            // text says outside/bruno.json; the file system goes through the link to the collection's bruno.json
+            // text says outside/bruno.json; Linux and macOS go through the link to the collection's bruno.json, Windows
+            // cuts `ln\..` down as text, so the report lands next to the link
             val r = cli(dir.toString(), "--env", "dev", "--report-json", "${outside.resolve("ln")}/../bruno.json")
-            assertEquals(2, r.code, r.err)
+            if (!System.getProperty("os.name").startsWith("Windows")) assertEquals(2, r.code, r.err)
             assertEquals(before, Files.readString(dir.resolve("bruno.json")))
         } finally {
             outside.toFile().deleteRecursively()
