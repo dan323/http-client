@@ -52,3 +52,5 @@ Kotlin (JVM 21), Gradle. `./gradlew test` runs the tests. Coverage and mutation 
 ## License
 
 [MIT](LICENSE).
+
+This project is not affiliated with, endorsed by or sponsored by JetBrains. "JetBrains" and "IntelliJ" are trademarks of JetBrains s.r.o. and are used here only to say which file format and IDEs the project works with.

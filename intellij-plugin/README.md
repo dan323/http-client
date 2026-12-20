@@ -3,6 +3,7 @@
 IntelliJ front end for the HTTP client: run JetBrains-style `.http` requests inside the IDE.
 It depends only on `com.intellij.modules.platform`, so it is meant to work in Community editions too
 (IntelliJ Ultimate ships its own HTTP Client).
+Not affiliated with, endorsed by or sponsored by JetBrains.
 
 ## Features
 

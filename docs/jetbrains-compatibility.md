@@ -1,7 +1,7 @@
 # Differences from the JetBrains HTTP Client
 
 This project **implements a practical subset of the JetBrains `.http` format, with additional testing and execution features.**
-It is not a drop-in replacement. This page lists only where we differ; everything else is described in [features.md](features.md).
+It is not a drop-in replacement, and it is not affiliated with, endorsed by or sponsored by JetBrains. This page lists only where we differ; everything else is described in [features.md](features.md).
 Positioning (from [competitive-gaps.md](competitive-gaps.md)): an IDE-native, Git-native client for the `.http` format, with one
 execution engine behind a CLI, a desktop app and an IntelliJ plugin. Features that exist only here (assertions, reports,
 `--fail-on-http-error`, ...) are documented in [features.md](features.md) and the [command line reference](cli-reference.md), not here.

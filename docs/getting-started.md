@@ -47,7 +47,7 @@ jobs:
 
 ## IntelliJ plugin
 
-*Settings > Plugins > gear icon > Install Plugin from Disk...*, pick the plugin zip and restart the IDE. Usage: [IntelliJ plugin](features.md#intellij-plugin). It needs an IntelliJ-based IDE of version 2026.1 or newer (build 261+), and the "HTTP Client" plugin bundled with Ultimate should be disabled. Details and limits: [intellij-plugin/README.md](../intellij-plugin/README.md).
+*Settings > Plugins > gear icon > Install Plugin from Disk...*, pick the plugin zip and restart the IDE. To get updates in the IDE, add the plugin repository once (*Settings > Plugins > gear icon > Manage Plugin Repositories...*, then `+`): `https://github.com/dan323/http-client/releases/latest/download/updatePlugins.xml`. A new final release is then offered under *Settings > Plugins > Updates*. The plugin is not signed, so the IDE may warn on install; a release candidate is never offered. Usage: [IntelliJ plugin](features.md#intellij-plugin). It needs an IntelliJ-based IDE of version 2026.1 or newer (build 261+), and the "HTTP Client" plugin bundled with Ultimate should be disabled. Details and limits: [intellij-plugin/README.md](../intellij-plugin/README.md).
 
 ## Desktop app
 

@@ -5,6 +5,7 @@ name: Release
 # It builds the CLI and MCP server distributions, the IntelliJ plugin zip and the desktop installers and attaches them to the
 # GitHub release for the tag (created here if it does not exist yet). For a final version (no suffix) the last job also
 # updates the Homebrew tap dan323/homebrew-http-client, if the secret HOMEBREW_TAP_TOKEN exists (see packaging/README.md).
+# The release also carries updatePlugins.xml, a custom plugin repository for the IntelliJ plugin (packaging/update-plugins-xml.sh).
 # Run manually (Actions > Release > Run workflow) with an existing tag to rebuild and re-attach the assets.
 on:
   push:
@@ -54,6 +55,8 @@ jobs:
           cp cli/build/distributions/httpc-*.zip cli/build/distributions/httpc-*.tar assets/
           cp mcp-server/build/distributions/httpc-mcp-*.zip mcp-server/build/distributions/httpc-mcp-*.tar assets/
           for f in intellij-plugin/build/distributions/*.zip; do cp "$f" "assets/http-client-intellij-plugin-${TAG#v}.zip"; done
+          # the plugin repository file the IDE reads to offer updates (see docs/getting-started.md)
+          packaging/update-plugins-xml.sh "${TAG#v}" "assets/http-client-intellij-plugin-${TAG#v}.zip" "$GITHUB_REPOSITORY" assets/updatePlugins.xml
           ls -l assets
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:

@@ -15,6 +15,10 @@ Adds `.http` files to IntelliJ IDEA (Community or Ultimate) and other IntelliJ-b
 3. Restart the IDE.
 4. **IntelliJ IDEA Ultimate only:** also disable its bundled **HTTP Client** plugin (**Settings > Plugins > Installed**). Both plugins claim `.http` files, so keep only one.
 
+**Updates in the IDE (optional):** open **Settings > Plugins**, click the gear icon, choose **Manage Plugin Repositories…**, click `+` and enter `https://github.com/dan323/http-client/releases/latest/download/updatePlugins.xml`. After that, a new release is offered under **Settings > Plugins > Updates** like any other plugin. The plugin is not signed, so the IDE may warn when it installs an update, and a release candidate is never offered.
+
+This plugin is not affiliated with, endorsed by or sponsored by JetBrains.
+
 The plugin needs IDE version 2026.1 or newer. It has been tried by hand on IntelliJ IDEA Ultimate 2026.3, a Community edition and version 2026.1. The pictures on this page were taken with IntelliJ IDEA Ultimate 2026.1.5.
 
 ## 2. Run a request
