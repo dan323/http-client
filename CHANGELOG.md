@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 ## [Unreleased]
 
 - **Run a Bruno collection:** `httpc run <folder>` runs a collection, or a folder inside one, without converting it first, with the options, reports and exit codes of a `.http` run. A request that cannot be run as Bruno would run it is not sent, and one whose tests cannot run fails, unless `--allow-partial` is given.
+- **IntelliJ plugin updates:** each release now carries `updatePlugins.xml`. Add `https://github.com/dan323/http-client/releases/latest/download/updatePlugins.xml` under *Settings > Plugins > Manage Plugin Repositories* and the IDE offers new final releases as updates (a release candidate is never offered). `packaging/update-plugins-xml.sh` writes the file from the built plugin zip.
+- **Not affiliated with JetBrains:** said in the README, the plugin description, the plugin page and the differences page.
 - **Package managers:** `httpc` and `httpc-mcp` install with Homebrew from the tap `dan323/http-client`, which the release workflow updates after each final release. Scoop manifests are in `packaging/scoop` (install from the raw file).
 
 ## [1.0.0] - 2026-12-09

@@ -26,3 +26,7 @@ Run by hand: `packaging/update-tap.sh VERSION ARCHIVE_DIR TAP_DIR`.
 4. Copy the Scoop manifests to the bucket. Copy the formulas to the tap only when not using the job above (otherwise the older ones here would overwrite the new ones).
 
 Last checked by hand: on Linux (the `homebrew/brew` container), `brew install` of both formulas from the published tap (1.0.0), `httpc --list`, and `httpc-mcp` answering `initialize` and `tools/list`; `brew test`, `brew style` and `brew audit --strict` on the formulas as they are here (the tap gets the `httpc-mcp` test at the next release). On Windows, `scoop install` of `httpc-mcp.json` 1.0.0 from the raw file, then in Claude Code the server connected, listed and analyzed a sample and sent a `POST` after asking for confirmation; `scoop install` of `httpc.json` 1.0.0 from the file, then `httpc --help`, and `--list` and `--check` on a sample (nothing sent). Not run: Homebrew on macOS.
+
+## IntelliJ plugin updates
+
+`update-plugins-xml.sh VERSION PLUGIN_ZIP REPOSITORY OUT_FILE` writes `updatePlugins.xml`, which the release workflow attaches to every release. The IDE reads it from `https://github.com/dan323/http-client/releases/latest/download/updatePlugins.xml` (GitHub redirects to the latest final release), so a release candidate is never offered. No account or secret is needed.

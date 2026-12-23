@@ -2,7 +2,7 @@
     <id>com.dan323.httpclient</id>
     <name>HTTP Client</name>
     <vendor>dan323</vendor>
-    <description>Run requests from .http files (a practical subset of the JetBrains format) in any IntelliJ-based IDE.</description>
+    <description>Run requests from .http files (a practical subset of the JetBrains format) in any IntelliJ-based IDE. Not affiliated with, endorsed by or sponsored by JetBrains.</description>
 
     <depends>com.intellij.modules.platform</depends>
 
