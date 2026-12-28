@@ -23,8 +23,11 @@ fi
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 unzip -q "$zip" -d "$work"
-jar=$(ls "$work"/*/lib/intellij-plugin-*.jar | head -n1)
-descriptor=$(unzip -p "$jar" META-INF/plugin.xml)
+# Several jars match (one holds only the searchable options): use the one that has the descriptor.
+descriptor=""
+for jar in "$work"/*/lib/intellij-plugin-*.jar; do
+  if descriptor=$(unzip -p "$jar" META-INF/plugin.xml 2>/dev/null); then break; fi
+done
 
 # The IDE range comes from the plugin descriptor the build wrote, so the two cannot drift apart.
 id=$(printf '%s' "$descriptor" | sed -nE 's#.*<id>([^<]+)</id>.*#\1#p' | head -n1)
