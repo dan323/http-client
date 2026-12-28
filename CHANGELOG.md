@@ -5,6 +5,16 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-28
+
+Highlights:
+
+- **First published 1.1 version:** 1.1.0 was tagged, but its release failed and nothing was published. This version has everything listed under 1.1.0 below.
+
+### Fixed
+
+- Release: the script that writes `updatePlugins.xml` was not executable and read the wrong jar of the plugin zip, which stopped the 1.1.0 release.
+
 ## [1.1.0] - 2026-12-23
 
 Highlights:
