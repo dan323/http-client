@@ -147,7 +147,7 @@ class VariableAnalysis private constructor(
     companion object {
         /** The dynamic variables of [DynamicVariables] as templates; `$env.NAME` and `$processEnv NAME` need an allow-list. */
         val DYNAMIC_TEMPLATES: List<String> = listOf(
-            "\$uuid", "\$timestamp", "\$isoTimestamp", "\$randomInt",
+            "\$uuid", "\$timestamp", "\$isoTimestamp", "\$datetime iso8601", "\$localDatetime iso8601", "\$randomInt",
             "\$random.uuid", "\$guid", "\$random.email", "\$random.integer(from, to)", "\$random.float(from, to)",
             "\$random.alphabetic(n)", "\$random.alphanumeric(n)", "\$random.hexadecimal(n)",
             "\$env.NAME", "\$processEnv NAME",

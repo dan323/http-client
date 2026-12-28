@@ -3,6 +3,7 @@ package com.dan323.httpclient.core.application
 import com.dan323.httpclient.core.port.out.EnvironmentVariables
 import java.time.Clock
 import java.time.Duration
+import java.time.ZoneId
 import java.time.ZoneOffset
 import java.time.ZonedDateTime
 import java.math.BigDecimal
@@ -19,6 +20,8 @@ import kotlin.random.asKotlinRandom
  * - `$uuid`, `$random.uuid`, `$guid` (the name used by VS Code REST Client and Postman)
  * - `$timestamp [offset]` (Unix seconds), `$isoTimestamp [offset]` (ISO-8601 UTC); offset is `<n> <unit>`, e.g. `1 d`, `-2 h`
  *   with units `ms s m h d w M y` (`M` = calendar months, `y` = calendar years, the rest fixed durations)
+ * - `$datetime <format> [offset]` (UTC) and `$localDatetime <format> [offset]` (time zone of this computer), as in the
+ *   VS Code REST Client; format is `iso8601`, `rfc1123` or a quoted [DateTimePattern]
  * - `$randomInt` (0..999) or `$randomInt <from> <to>` (both inclusive)
  * - `$random.integer(from, to)` (inclusive), `$random.float(from, to)` (from inclusive, to exclusive),
  *   `$random.alphabetic(n)`, `$random.alphanumeric(n)`, `$random.hexadecimal(n)`, `$random.email`
@@ -30,6 +33,7 @@ class DynamicVariables(
     private val random: Random = SecureRandom().asKotlinRandom(),
     private val clock: Clock = Clock.systemUTC(),
     private val env: EnvironmentVariables = EnvironmentVariables.NONE,
+    private val localZone: ZoneId = ZoneId.systemDefault(),
 ) {
     /** Value of the dynamic variable [name], or null if it is not a known dynamic variable. */
     fun evaluate(name: String): String? {
@@ -40,6 +44,8 @@ class DynamicVariables(
             "\$uuid", "\$random.uuid", "\$guid" -> noArgs(name, rest) { uuid() }
             "\$timestamp" -> now(name, rest).toEpochSecond().toString()
             "\$isoTimestamp" -> now(name, rest).toInstant().toString()
+            "\$datetime" -> dateTime(name, rest, ZoneOffset.UTC, UTC_FORMATS)
+            "\$localDatetime" -> dateTime(name, rest, localZone, LOCAL_FORMATS)
             "\$randomInt" -> randomInt(name, rest)
             "\$random.email" -> noArgs(name, rest.removeSuffix("()").trim()) { email() }
             "\$random.integer" -> {
@@ -141,8 +147,22 @@ class DynamicVariables(
     private fun double(name: String, text: String): Double =
         text.toDoubleOrNull()?.takeIf { it.isFinite() } ?: invalid(name, "'$text' is not a number")
 
-    private fun now(name: String, rest: String): ZonedDateTime {
-        val now = ZonedDateTime.now(clock.withZone(ZoneOffset.UTC))
+    /** `<format> [offset]`, where a format is a key of [named] or a quoted pattern. */
+    private fun dateTime(name: String, rest: String, zone: ZoneId, named: Map<String, String>): String {
+        val m = DATE_TIME.matchEntire(rest)
+            ?: invalid(name, "expected iso8601, rfc1123 or a quoted format such as 'YYYY-MM-DD', then an optional offset such as '1 d'")
+        val format = m.groupValues[1]
+        val pattern = named[format] ?: format.substring(1, format.length - 1)
+        val date = now(name, m.groupValues[2], zone)
+        return try {
+            DateTimePattern.format(date, pattern)
+        } catch (e: IllegalArgumentException) {
+            invalid(name, e.message.orEmpty())
+        }
+    }
+
+    private fun now(name: String, rest: String, zone: ZoneId = ZoneOffset.UTC): ZonedDateTime {
+        val now = ZonedDateTime.now(clock.withZone(zone))
         if (rest.isEmpty()) return now
         val m = OFFSET.matchEntire(rest) ?: invalid(name, "offset must look like '1 d' or '-2 h' (units: ms s m h d w M y)")
         val n = m.groupValues[1].toLongOrNull() ?: invalid(name, "offset amount is too large")
@@ -173,6 +193,11 @@ class DynamicVariables(
         private const val ALPHA = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
         private const val DIGITS = "0123456789"
         private const val MAX_LENGTH = 10_000
+        private val DATE_TIME = Regex("""(iso8601|rfc1123|'[^']+'|"[^"]+")(?:\s+(\S.*))?""")
+
+        // What the VS Code REST Client writes for each name; the local forms carry the offset instead of `Z` / `GMT`.
+        private val UTC_FORMATS = mapOf("iso8601" to "YYYY-MM-DDTHH:mm:ss.SSS[Z]", "rfc1123" to "ddd, DD MMM YYYY HH:mm:ss [GMT]")
+        private val LOCAL_FORMATS = mapOf("iso8601" to "YYYY-MM-DDTHH:mm:ssZ", "rfc1123" to "ddd, DD MMM YYYY HH:mm:ss ZZ")
         private val OFFSET = Regex("""([+-]?\d+)\s*([A-Za-z]+)""")
     }
 }
