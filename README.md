@@ -75,12 +75,14 @@ brew install dan323/http-client/httpc-mcp
 claude mcp add httpc -- httpc-mcp --root /full/path/to/your/project
 ```
 
-By default it only reaches your own machine and only sends requests that read data. You open up more when you start the server, and the agent cannot:
+By default it only reaches your own machine and only sends `GET`, `HEAD` and `OPTIONS` requests. It goes by the method, so a service that changes data on a `GET` is not caught. You open up more when you start the server, and the agent cannot:
 
 | To allow | Add |
 |---|---|
-| another host | `--allow-host api.example.com` |
+| another host | `--allow-host api.example.com` (replaces the default, see below) |
 | `POST`, `PUT`, `PATCH` and `DELETE` | `--allow-write` (you are asked before each call that sends one) |
+
+To keep your own machine as well as the other host, list it too: `--allow-host localhost --allow-host 127.0.0.0/8 --allow-host ::1`.
 
 A refused request says why:
 
