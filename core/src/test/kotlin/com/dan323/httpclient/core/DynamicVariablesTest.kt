@@ -40,6 +40,14 @@ class DynamicVariablesTest {
         for (u in listOf(a, b)) assertEquals(4, java.util.UUID.fromString(u).version())
     }
 
+    @Test fun guidIsAnotherNameForUuid() {
+        val (a, b) = r("{{\$guid}} {{\$guid}}").split(" ")
+        assertNotEquals(a, b)
+        for (u in listOf(a, b)) assertEquals(4, java.util.UUID.fromString(u).version())
+        assertEquals(r("{{\$uuid}}", dyn(7)), r("{{\$guid}}", dyn(7)))
+        assertEquals("mine", VariableResolver.resolve("{{\$guid}}", mapOf("\$guid" to "mine")))
+    }
+
     @Test fun timestampOffsets() {
         val base = clock.instant().epochSecond
         assertEquals("$base", r("{{\$timestamp}}"))
@@ -216,6 +224,7 @@ class DynamicVariablesTest {
         assertTrue(invalid("{{\$random.alphabetic(100000)}}").contains("between 0 and"))
         assertTrue(invalid("{{\$random.alphabetic}}").contains("parentheses"))
         assertTrue(invalid("{{\$uuid now}}").contains("no arguments"))
+        assertTrue(invalid("{{\$guid now}}").contains("no arguments"))
         assertTrue(invalid("{{\$random.email(1)}}").contains("no arguments"))
         assertTrue(invalid("{{\$env.}}").contains("\$env.NAME"))
     }

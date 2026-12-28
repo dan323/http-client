@@ -9,7 +9,7 @@ object VariableResolver {
     // Whitespace before `(` is horizontal only, so a reference never spans lines.
     internal val pattern = Regex(
         """\{\{\s*+(\${'$'}processEnv[ \t]++[^{}\s]++""" +
-            """|\${'$'}(?:(?:timestamp|isoTimestamp|randomInt|uuid|random\.\w++)(?:[ \t]*+\([^{}\r\n]*+|[ \t]++[^{}\r\n]*+)?""" +
+            """|\${'$'}(?:(?:timestamp|isoTimestamp|randomInt|uuid|guid|random\.\w++)(?:[ \t]*+\([^{}\r\n]*+|[ \t]++[^{}\r\n]*+)?""" +
             """|[A-Za-z][\w.]*+(?:[ \t]*+\([^{}\r\n]*+)?)""" +
             """|[^{}\s]++)\s*+}}""",
     )

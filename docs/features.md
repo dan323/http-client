@@ -249,6 +249,7 @@ More (names modelled on the JetBrains HTTP Client and Postman):
 | `{{$random.hexadecimal(n)}}`      | `n` lowercase hex digits                                           |
 | `{{$random.email}}`               | e.g. `k3j9x0aa@qwertz.com`                                         |
 | `{{$random.uuid}}`                | same as `{{$uuid}}`                                                |
+| `{{$guid}}`                       | same as `{{$uuid}}`; the name in VS Code REST Client and Postman   |
 | `{{$timestamp 1 d}}`              | Unix seconds, shifted by an offset                                 |
 | `{{$isoTimestamp -2 h}}`          | ISO-8601 UTC, shifted by an offset                                 |
 | `{{$env.NAME}}`                   | OS environment variable `NAME`, only if explicitly allowed (below) |
