@@ -16,7 +16,7 @@ import kotlin.random.asKotlinRandom
  * results can be made deterministic in tests. Each call evaluates afresh.
  *
  * Supported (the text between `{{` and `}}`, without the braces):
- * - `$uuid`, `$random.uuid`
+ * - `$uuid`, `$random.uuid`, `$guid` (the name used by VS Code REST Client and Postman)
  * - `$timestamp [offset]` (Unix seconds), `$isoTimestamp [offset]` (ISO-8601 UTC); offset is `<n> <unit>`, e.g. `1 d`, `-2 h`
  *   with units `ms s m h d w M y` (`M` = calendar months, `y` = calendar years, the rest fixed durations)
  * - `$randomInt` (0..999) or `$randomInt <from> <to>` (both inclusive)
@@ -37,7 +37,7 @@ class DynamicVariables(
         val head = name.takeWhile { !it.isWhitespace() && it != '(' }
         val rest = name.substring(head.length).trim()
         return when (head) {
-            "\$uuid", "\$random.uuid" -> noArgs(name, rest) { uuid() }
+            "\$uuid", "\$random.uuid", "\$guid" -> noArgs(name, rest) { uuid() }
             "\$timestamp" -> now(name, rest).toEpochSecond().toString()
             "\$isoTimestamp" -> now(name, rest).toInstant().toString()
             "\$randomInt" -> randomInt(name, rest)

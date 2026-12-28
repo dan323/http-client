@@ -5,6 +5,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `{{$guid}}`: another name for `{{$uuid}}`, as in the VS Code REST Client and Postman, so a file that uses it no longer fails.
+
 ## [1.1.1] - 2026-12-28
 
 Highlights:

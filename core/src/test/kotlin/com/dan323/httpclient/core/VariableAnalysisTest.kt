@@ -147,7 +147,7 @@ class VariableAnalysisTest {
     }
 
     @Test fun dynamicVariables() {
-        val ok = "GET http://h/{{\$uuid}}/{{\$timestamp 1 d}}/{{\$random.integer(1, 5)}}/{{\$env.ANYTHING}}/{{\$processEnv X}}"
+        val ok = "GET http://h/{{\$uuid}}/{{\$guid}}/{{\$timestamp 1 d}}/{{\$random.integer(1, 5)}}/{{\$env.ANYTHING}}/{{\$processEnv X}}"
         assertEquals(emptyList(), analyze(ok).diagnostics)
         assertEquals(listOf(DiagnosticCodes.UNDEFINED_VARIABLE), codes("GET http://h/{{\$nope}}"))
         val invalid = analyze("GET http://h/{{\$random.integer(5, 1)}}").diagnostics.single()
@@ -323,6 +323,7 @@ class VariableAnalysisTest {
         assertNull(byName["two.response."]) // the request itself
         assertNull(byName["late"])
         assertNotNull(byName["\$uuid"])
+        assertNotNull(byName["\$guid"])
         assertEquals(at.size, at.map { it.name }.toSet().size)
     }
 
