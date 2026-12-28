@@ -4,7 +4,10 @@
 
 [Install](#install) · [Quick start](#quick-start) · [Coding agents](#let-a-coding-agent-use-it) · [User guide](https://dan323.github.io/http-client/) · [All features](docs/features.md)
 
-<!-- Demo recording goes here (an agent running a request and being refused a write), above the screenshot. -->
+![Terminal recording: Claude Code runs get-order and fixes Orders.java, so the total is 105.00 instead of 50.00. In a second session, httpc refuses create-order because it is a POST](user-guide/site/assets/agent/agent-demo.gif)
+
+*A coding agent with no shell access runs a request, fixes the bug, and is refused a write.* [Set it up](#let-a-coding-agent-use-it)
+
 ![The desktop app: a list of requests, the .http file, and a response with one passed and one failed assertion](user-guide/site/assets/desktop/assertion-results.png)
 
 ## Install
