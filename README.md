@@ -1,10 +1,33 @@
 # http-client
 
-**Run your `.http` files from the terminal, in CI and from your coding agent.** Plain-text requests with assertions, chaining and environments, in a practical subset of the JetBrains `.http` format plus assertions and chaining, with no account and no cloud.
+**One `.http` file: your manual request, your CI test and a safe tool for your coding agent.** Plain-text requests with assertions, chaining and environments, run from the terminal, a desktop app, IntelliJ or an MCP server. No account, no cloud.
 
-![Request list and assertion results in the desktop app](user-guide/site/assets/desktop/assertion-results.png)
+[Install](#install) · [Quick start](#quick-start) · [Coding agents](#let-a-coding-agent-use-it) · [User guide](https://dan323.github.io/http-client/) · [All features](docs/features.md)
+
+<!-- Demo recording goes here (an agent running a request and being refused a write), above the screenshot. -->
+![The desktop app: a list of requests, the .http file, and a response with one passed and one failed assertion](user-guide/site/assets/desktop/assertion-results.png)
+
+## Install
+
+The command line, `httpc`:
+
+```
+# macOS, Linux
+brew install dan323/http-client/httpc
+
+# Windows (needs Java 21 or newer)
+scoop install https://raw.githubusercontent.com/dan323/http-client/master/packaging/scoop/httpc.json
+```
+
+The desktop app, the IntelliJ plugin and plain archives are on the [releases page](https://github.com/dan323/http-client/releases/latest); steps for each are in [getting started](docs/getting-started.md). The installers are not signed, so macOS and Windows may warn on first start.
+
+## Quick start
+
+Save this as `requests.http`. The second request uses a value from the response of the first:
 
 ```http
+@base = https://httpbin.org
+
 # @name create-item
 # @assert status == 200
 # @assert body.$.json.name == "widget"
@@ -14,32 +37,83 @@ Content-Type: application/json
 { "name": "widget", "token": "{{$uuid}}" }
 
 ###
+# @name check-item
 # @assert status == 200
+# @assert body.$.args.token exists
 GET {{base}}/get?token={{create-item.response.body.$.json.token}}
 ```
 
+Run it (without `--quiet` you also see each response):
+
 ```
-httpc requests.http --env staging --fail-on-http-error --report-junit report.xml
+$ httpc requests.http --quiet
+2 requests, 2 passed, 0 failed in 1.1s
 ```
 
-A failed assertion makes `httpc` exit with 1, so the same file that you try by hand is your CI test. Try the [smoke test](examples/smoke-test.http), or start from the [getting started](docs/getting-started.md) page.
+Change `"widget"` in the assertion to `"gadget"` and it fails, with exit code 1:
 
-## Why use it
+```
+$ httpc requests.http --quiet
+FAIL body.$.json.name == "gadget" -- expected body.$.json.name to equal gadget, but was widget
+2 requests, 1 passed, 1 failed in 0.8s
+```
 
-- **One file, four front ends:** the command line, a desktop app, an IntelliJ plugin and an MCP server read the same `.http` files.
-- **Made for CI:** assertions, chaining, JUnit and JSON reports, stable exit codes and an offline `--check` ([what is stable](docs/stability.md)).
-- **Guarded for agents:** `httpc-mcp` lets Claude Code or another MCP client list, check and run requests, on your machine, with folder and host limits and private values never returned ([guide](user-guide/site/agents.md)).
-- **Coming from Bruno or the JetBrains client:** `httpc run` runs a Bruno collection, `httpc convert-bruno` turns it into `.http` files, and [the differences from JetBrains](docs/jetbrains-compatibility.md) are written down.
-- **Local:** nothing is sent anywhere except your requests, and there is no account. The installers are not signed (macOS and Windows may warn on first start).
+So the file you try by hand is also your CI test. Add a JUnit report and fail on HTTP errors too:
+
+```
+httpc requests.http --fail-on-http-error --report-junit report.xml
+```
+
+Next: a [complete GitHub Actions job](docs/getting-started.md#command-line), [environments](docs/features.md#environments) such as `dev` and `staging`, and [sample files](samples/README.md), one per feature.
+
+## Let a coding agent use it
+
+`httpc-mcp` is an MCP server that runs on your machine. Claude Code, or another MCP client, can list, check and run the requests in the folders you name:
+
+```
+brew install dan323/http-client/httpc-mcp
+claude mcp add httpc -- httpc-mcp --root /full/path/to/your/project
+```
+
+By default it only reaches your own machine and only sends requests that read data. You open up more when you start the server, and the agent cannot:
+
+| To allow | Add |
+|---|---|
+| another host | `--allow-host api.example.com` |
+| `POST`, `PUT`, `PATCH` and `DELETE` | `--allow-write` (you are asked before each call that sends one) |
+
+A refused request says why:
+
+```
+Request refused: create-item is a POST, which changes data (allow it with --allow-write)
+```
+
+Values from your environment files are replaced by their variable name in what the agent sees (best effort). More: [guide for coding agents](https://dan323.github.io/http-client/agents/), [safety model](docs/mcp-safety-model.md), and a [skill](agent-skill/README.md) that teaches an agent the format.
 
 ## Ways to use it
 
-- **Command line** (`httpc`): run, check and report on `.http` files, in CI too. `./gradlew :cli:run --args="requests.http --env dev"`. All options: [command line reference](docs/cli-reference.md).
-- **Desktop app** (Windows, macOS, Linux): [README](desktop/README.md).
-- **IntelliJ plugin** (works in Community editions): [README](intellij-plugin/README.md).
-- **Coding agents**: the MCP server `httpc-mcp` and a Claude Code skill: [guide](user-guide/site/agents.md), [skill](agent-skill/README.md).
+All four read the same `.http` files.
 
-Downloads and install steps: [getting started](docs/getting-started.md).
+| | For | How to use it |
+|---|---|---|
+| **Command line** (`httpc`) | terminal, scripts, CI | [guide](https://dan323.github.io/http-client/cli/) · [all options](docs/cli-reference.md) |
+| **Desktop app** (Windows, macOS, Linux) | editing and sending without an IDE | [guide](https://dan323.github.io/http-client/desktop/) · [README](desktop/README.md) |
+| **IntelliJ plugin** (Community editions too) | requests next to your code | [guide](https://dan323.github.io/http-client/plugin/) · [README](intellij-plugin/README.md) |
+| **MCP server** (`httpc-mcp`) | coding agents | [guide](https://dan323.github.io/http-client/agents/) · [README](mcp-server/README.md) |
+
+In IntelliJ, you run a request from the gutter and read the result beside your code:
+
+<p>
+<img src="user-guide/site/assets/plugin/plugin-run-gutter.png" width="49%" alt="A .http file in IntelliJ with an environment picker and a run icon next to each request">
+<img src="user-guide/site/assets/plugin/plugin-response.png" width="49%" alt="The response in IntelliJ, with one passed and one failed assertion">
+</p>
+
+## Good to know
+
+- **The format** is a practical subset of the JetBrains `.http` format, plus assertions and chaining. [The differences](docs/jetbrains-compatibility.md) are written down.
+- **Coming from Bruno:** `httpc convert-bruno` turns a collection into `.http` files. From version 1.1.0, `httpc run` runs a collection without converting it.
+- **Safe to script:** options, exit codes and report formats [stay stable](docs/stability.md) within a major version, and `--check` finds mistakes in a file without sending anything.
+- **Local:** nothing is sent anywhere except your requests.
 
 ## Build and test
 
