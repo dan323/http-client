@@ -8,6 +8,7 @@ All notable changes to this project are documented here. The format follows
 ### Added
 
 - `{{$guid}}`: another name for `{{$uuid}}`, as in the VS Code REST Client and Postman, so a file that uses it no longer fails.
+- `{{$datetime}}` and `{{$localDatetime}}`, as in the VS Code REST Client: `iso8601`, `rfc1123` or a quoted format such as `'YYYY-MM-DD'`, with an optional offset (`-1 d`). Before, the text was sent as written; now a format that is not understood is an error.
 
 ## [1.1.1] - 2026-12-28
 

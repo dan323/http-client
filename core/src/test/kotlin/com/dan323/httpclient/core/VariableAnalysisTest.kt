@@ -147,7 +147,7 @@ class VariableAnalysisTest {
     }
 
     @Test fun dynamicVariables() {
-        val ok = "GET http://h/{{\$uuid}}/{{\$guid}}/{{\$timestamp 1 d}}/{{\$random.integer(1, 5)}}/{{\$env.ANYTHING}}/{{\$processEnv X}}"
+        val ok = "GET http://h/{{\$uuid}}/{{\$guid}}/{{\$datetime 'YYYY-MM-DD' 1 d}}/{{\$localDatetime iso8601}}/{{\$timestamp 1 d}}/{{\$random.integer(1, 5)}}/{{\$env.ANYTHING}}/{{\$processEnv X}}"
         assertEquals(emptyList(), analyze(ok).diagnostics)
         assertEquals(listOf(DiagnosticCodes.UNDEFINED_VARIABLE), codes("GET http://h/{{\$nope}}"))
         val invalid = analyze("GET http://h/{{\$random.integer(5, 1)}}").diagnostics.single()
