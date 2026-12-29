@@ -5,6 +5,12 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-29
+
+Highlights:
+
+- **More VS Code REST Client files run:** the variables `{{$guid}}`, `{{$datetime}}` and `{{$localDatetime}}` now work. Still not supported: `$dotenv`, `# @prompt`, `$aadToken`, `{{%name}}`, GraphQL and requests written as `curl`.
+
 ### Added
 
 - `{{$guid}}`: another name for `{{$uuid}}`, as in the VS Code REST Client and Postman, so a file that uses it no longer fails.
