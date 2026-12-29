@@ -9,12 +9,12 @@ All notable changes to this project are documented here. The format follows
 
 Highlights:
 
-- **More VS Code REST Client files run:** the variables `{{$guid}}`, `{{$datetime}}` and `{{$localDatetime}}` now work. Still not supported: `$dotenv`, `# @prompt`, `$aadToken`, `{{%name}}`, GraphQL and requests written as `curl`.
+- **More VS Code REST Client files run:** the variables `{{$guid}}`, `{{$datetime iso8601}}` and `{{$localDatetime iso8601}}` now work. Still not supported: `$dotenv`, `# @prompt`, `$aadToken`, `{{%name}}`, GraphQL and requests written as `curl`.
 
 ### Added
 
 - `{{$guid}}`: another name for `{{$uuid}}`, as in the VS Code REST Client and Postman, so a file that uses it no longer fails.
-- `{{$datetime}}` and `{{$localDatetime}}`, as in the VS Code REST Client: `iso8601`, `rfc1123` or a quoted format such as `'YYYY-MM-DD'`, with an optional offset (`-1 d`). Before, the text was sent as written; now a format that is not understood is an error.
+- `{{$datetime iso8601}}` and `{{$localDatetime iso8601}}`, as in the VS Code REST Client. The format is required: `iso8601`, `rfc1123` or a quoted one such as `'YYYY-MM-DD'`, with an optional offset (`-1 d`). Before, the text was sent as written; now a format that is not understood is an error.
 
 ## [1.1.1] - 2026-12-28
 
