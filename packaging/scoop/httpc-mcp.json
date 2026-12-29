@@ -1,12 +1,12 @@
 {
-    "version": "1.1.1",
+    "version": "1.2.0",
     "description": "MCP server that lets a coding agent list, check and run the requests of .http files",
     "homepage": "https://dan323.github.io/http-client/agents/",
     "license": "MIT",
     "notes": "httpc-mcp needs Java 21 or newer on PATH (or JAVA_HOME), for example: scoop install java/temurin21-jdk",
-    "url": "https://github.com/dan323/http-client/releases/download/v1.1.1/httpc-mcp-1.1.1.zip",
-    "hash": "e1c8a52a0acca7182a218d225284c9b17b8ff60ac1f34840fe055e996d07e6a1",
-    "extract_dir": "httpc-mcp-1.1.1",
+    "url": "https://github.com/dan323/http-client/releases/download/v1.2.0/httpc-mcp-1.2.0.zip",
+    "hash": "13850a15d3e4071dcbbcf9be765e8c1529ea067ccec5dced4a162fe7567b86ed",
+    "extract_dir": "httpc-mcp-1.2.0",
     "bin": "bin\\httpc-mcp.bat",
     "checkver": {
         "github": "https://github.com/dan323/http-client"
